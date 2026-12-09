@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ZannV3 — Studio Soal, Prediksi Ulangan &amp; AI Workspace</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-card: rgba(15, 23, 42, 0.86);
+      --bg-card-clear: rgba(15, 23, 42, 0.42);
+      --bg-input: rgba(30, 41, 59, 0.9);
+      --border-color: rgba(148, 163, 184, 0.22);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font-scale: 16px;
+    }
+
+    html.light {
+      --bg-base: #f1f5f9;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-card-clear: rgba(255, 255, 255, 0.48);
+      --bg-input: rgba(241, 245, 249, 0.95);
+      --border-color: rgba(15, 23, 42, 0.16);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: var(--font-scale); scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Custom Gallery Wallpaper */
+    #custom-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    /* Intro Splash Overlay - Translucent so app is visible immediately underneath */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 11, 20, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: opacity 0.45s ease;
+    }
+
+    #intro-word {
+      display: flex;
+      align-items: center;
+      gap: 0.15em;
+      font-size: clamp(3rem, 12vw, 6.2rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      user-select: none;
+    }
+
+    .intro-char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(24px) scale(0.75);
+      background: linear-gradient(135deg, #818cf8, #38bdf8, #e879f9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: charPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes charPopIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Layout & Glass Surfaces */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .surface {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background 0.25s ease, backdrop-filter 0.25s ease;
+    }
+
+    body.bg-mode-terang .surface {
+      background: var(--bg-card-clear);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .stat-box {
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    html.light .stat-box {
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #818cf8;
+      margin-top: 0.2rem;
+    }
+
+    html.light .stat-val {
+      color: #4338ca;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+      border-top: 0;
+      padding: 0.75rem 1rem;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      max-width: 100%;
+    }
+
+    .tab-btn {
+      white-space: nowrap;
+      padding: 0.55rem 0.9rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: rgba(99, 102, 241, 0.08);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    .main-container {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1rem;
+      flex: 1;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadePanel 0.22s ease; }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Form Controls & Buttons */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; }
+
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; border-color: transparent; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border-color: transparent; }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border-color: transparent; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-sm { padding: 0.4rem 0.7rem; font-size: 0.78rem; border-radius: 10px; }
+
+    .card-pad { padding: 1.15rem; margin-bottom: 1rem; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .flex-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.32);
+    }
+
+    html.light .badge { color: #4338ca; }
+
+    /* Quiz Question Cards */
+    .q-card {
+      padding: 1rem;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      background: rgba(15, 23, 42, 0.45);
+      margin-bottom: 0.85rem;
+    }
+
+    html.light .q-card { background: rgba(255, 255, 255, 0.68); }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.68rem 0.85rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      margin-top: 0.45rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .opt-btn.selected {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.24);
+      font-weight: 600;
+    }
+
+    .opt-btn.correct {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    .opt-btn.wrong {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    /* AI Chat Layout */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 1rem;
+      min-height: 70vh;
+    }
+
+    @media (max-width: 820px) {
+      .chat-layout { grid-template-columns: 1fr; }
+    }
+
+    .chat-messages {
+      height: 430px;
+      overflow-y: auto;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: rgba(2, 6, 23, 0.35);
+    }
+
+    html.light .chat-messages { background: rgba(248, 250, 252, 0.75); }
+
+    .msg-bubble {
+      max-width: 88%;
+      padding: 0.75rem 0.95rem;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      word-wrap: break-word;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border-color);
+      border-bottom-left-radius: 4px;
+    }
+
+    html.light .msg-ai { background: #ffffff; color: #0f172a; }
+
+    .code-wrap {
+      margin: 0.5rem 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: #020617;
+      color: #e2e8f0;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.35rem 0.7rem;
+      background: #0f172a;
+      font-size: 0.74rem;
+      color: #94a3b8;
+    }
+
+    .code-wrap pre {
+      padding: 0.75rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    /* Toast */
+    #toast-box {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 9500;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-width: 340px;
+    }
+
+    .toast-item {
+      padding: 0.7rem 0.95rem;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      font-size: 0.83rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Media & Tools Grid */
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.7rem;
+      margin-top: 0.75rem;
+    }
+
+    .thumb-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: rgba(15, 23, 42, 0.5);
+      padding: 0.4rem;
+    }
+
+    .thumb-card img {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    canvas, video, iframe { max-width: 100%; border-radius: 12px; }
+
+    /* Live Real-Time Pulse Indicator */
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.38);
+    }
+
+    html.light .live-pill {
+      color: #047857;
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+      animation: livePulse 1.5s infinite;
+    }
+
+    @keyframes livePulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+  </style>
+  <script>
+    // Early black-screen failsafe before anything else runs
+    window.onerror = function () {
+      var splash = document.getElementById('intro-splash');
+      if (splash) splash.style.display = 'none';
+      return false;
+    };
+  </script>
+</head>
+<body>
+  <!-- Custom Gallery Wallpaper Layer -->
+  <div id="custom-wallpaper"></div>
+
+  <!-- Letter-by-letter Intro Splash ("ZannV3" only) -->
+  <div id="intro-splash" onclick="hideIntroSplash()" title="Ketuk untuk masuk">
+    <div id="intro-word" aria-label="ZannV3"></div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-box"></div>
+
+  <div class="app-shell">
+    <!-- Top Header Navigation -->
+    <header class="surface topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-badge">Z3</div>
+          <div>
+            <div>ZannV3</div>
+            <div style="font-size:0.72rem;font-weight:500;color:var(--text-muted)">Generator Soal Terkunci Kisi-Kisi &amp; Zann AI</div>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Menu Utama">
+          <button class="tab-btn active" data-tab="quiz" onclick="switchTab('quiz')">📝 Generator Soal</button>
+          <button class="tab-btn" data-tab="ai" onclick="switchTab('ai')">🤖 Zann AI</button>
+          <button class="tab-btn" data-tab="nilai" onclick="switchTab('nilai')">📊 Nilai &amp; Pengguna</button>
+          <button class="tab-btn" data-tab="media" onclick="switchTab('media')">🖼️ Foto, Kamera &amp; PP</button>
+          <button class="tab-btn" data-tab="files" onclick="switchTab('files')">📁 Video &amp; File</button>
+          <button class="tab-btn" data-tab="code" onclick="switchTab('code')">💻 Prompt &amp; Code</button>
+          <button class="tab-btn" data-tab="tools" onclick="switchTab('tools')">🧰 AI Tools (15)</button>
+          <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ Pengaturan &amp; Latar</button>
+        </nav>
+
+        <div class="flex-row">
+          <span class="live-pill" id="live-status-pill" title="Sinkronisasi Real-Time antar tab & detik aktif">
+            <span class="live-dot"></span>
+            <span id="live-clock-text">LIVE REAL-TIME</span>
+          </span>
+          <button class="btn btn-sm" id="btn-bg-mode" onclick="toggleBgMode()">🌫️ Mode Samar</button>
+          <button class="btn btn-sm" id="btn-theme" onclick="toggleTheme()">🌙 Dark</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- =========================================================
+           1. GENERATOR SOAL & 100% PREDIKSI ULANGAN
+      ========================================================== -->
+      <section id="panel-quiz" class="panel active">
+        <div class="surface card-pad">
+          <div class="flex-between" style="margin-bottom:0.9rem">
+            <div>
+              <h2 style="font-size:1.25rem;font-weight:800">🎯 Generator Soal &amp; 100% Prediksi Ulangan</h2>
+              <p style="font-size:0.84rem;color:var(--text-muted)">Soal 100% terkunci pada topik kisi-kisi. Kerjakan dulu sampai selesai, lalu tekan <b>Submit</b> untuk melihat nilai dan kunci jawaban.</p>
+            </div>
+            <div class="flex-row">
+              <span class="badge">🔥 100% Prediksi Ulangan Aktif</span>
+              <label class="btn btn-sm btn-primary" style="cursor:pointer">
+                🖼️ Upload Latar Galeri
+                <input type="file" accept="image/*" style="display:none" onchange="handleWallpaperUpload(event)" />
+              </label>
+              <button class="btn btn-sm" onclick="toggleBgMode()">🌗 Samar / Terang</button>
+              <button class="btn btn-sm" onclick="clearWallpaper()">Reset Latar</button>
+            </div>
+          </div>
+
+          <!-- Quick Background Bar inside Quiz Generator -->
+          <div style="margin-bottom:0.85rem;padding:0.65rem 0.85rem;border-radius:12px;border:1px solid var(--border-color);background:rgba(99,102,241,0.06)">
+            <div class="flex-between">
+              <span style="font-size:0.8rem;font-weight:700">🖼️ Pengaturan Latar Belakang Galeri (Mode Samar &amp; Mode Terang)</span>
+              <div class="flex-row" style="gap:0.65rem">
+                <label style="font-size:0.76rem;display:flex;align-items:center;gap:0.35rem">
+                  Blur Latar:
+                  <input type="range" id="wp-blur-slider" min="0" max="16" value="4" oninput="updateWallpaperAppearance()" style="width:85px" />
+                </label>
+                <label style="font-size:0.76rem;display:flex;align-items:center;gap:0.35rem">
+                  Kecerahan:
+                  <input type="range" id="wp-bright-slider" min="35" max="125" value="65" oninput="updateWallpaperAppearance()" style="width:85px" />
+                </label>
+                <span id="wp-status-badge" class="badge">Latar Default</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Configuration Grid -->
+          <div class="grid-4" style="margin-bottom:0.85rem">
+            <div class="field">
+              <label for="q-exam-type">Jenis Ulangan</label>
+              <select id="q-exam-type">
+                <option value="Ulangan Harian (UH)">Ulangan Harian (UH)</option>
+                <option value="Penilaian Tengah Semester (PTS / STS)">Penilaian Tengah Semester (PTS / STS)</option>
+                <option value="Penilaian Akhir Semester (PAS / SAS)">Penilaian Akhir Semester (PAS / SAS)</option>
+                <option value="Ujian Sekolah / Sumatif Akhir">Ujian Sekolah / Sumatif Akhir</option>
+                <option value="Tes Kemampuan Akademik (TKA)">Tes Kemampuan Akademik (TKA)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="q-level">Jenjang Pendidikan</label>
+              <select id="q-level" onchange="syncGradeOptions()">
+                <option value="PAUD">PAUD</option>
+                <option value="TK">TK</option>
+                <option value="SD">SD</option>
+                <option value="SMP" selected>SMP</option>
+                <option value="SMA">SMA</option>
+                <option value="SMK">SMK</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="q-grade">Tingkat Kelas</label>
+              <select id="q-grade"></select>
+            </div>
+
+            <div class="field">
+              <label for="q-difficulty">Tingkat Kesulitan</label>
+              <select id="q-difficulty">
+                <option value="Mudah">Mudah</option>
+                <option value="Menengah" selected>Menengah</option>
+                <option value="Sulit">Sulit</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:0.95rem">
+            <div class="field">
+              <label for="q-subject">Mata Pelajaran</label>
+              <select id="q-subject">
+                <option value="IPA">IPA (Fisika, Biologi, Kimia)</option>
+                <option value="Matematika">Matematika</option>
+                <option value="Bahasa Inggris">Bahasa Inggris</option>
+                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                <option value="Pendidikan Pancasila">Pendidikan Pancasila (PPKn)</option>
+                <option value="IPS" selected>IPS (Geografi, Ekonomi, Sosiologi, Sejarah)</option>
+                <option value="Informatika (TIK)">Informatika (TIK)</option>
+                <option value="Bahasa Sunda">Bahasa Sunda</option>
+                <option value="PJOK">PJOK</option>
+                <option value="PAI">Pendidikan Agama Islam (PAI)</option>
+                <option value="Seni Budaya">Seni Budaya</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="q-count">Jumlah Soal (Maks 10.000.000.000)</label>
+              <input type="number" id="q-count" min="1" max="10000000000" value="50" oninput="checkLargeCountNotice()" />
+              <div class="flex-row" style="margin-top:0.25rem">
+                <button type="button" class="btn btn-sm" onclick="setQuickCount(10)">10</button>
+                <button type="button" class="btn btn-sm" onclick="setQuickCount(25)">25</button>
+                <button type="button" class="btn btn-sm" onclick="setQuickCount(50)">50</button>
+                <button type="button" class="btn btn-sm" onclick="setQuickCount(100)">100</button>
+              </div>
+              <div id="large-count-note" style="display:none;font-size:0.74rem;color:#fbbf24">⚡ Mode batch aktif (25 soal/halaman) agar tetap ringan.</div>
+            </div>
+
+            <div class="field">
+              <label for="q-uraian">Mode Uraian / Esai</label>
+              <select id="q-uraian">
+                <option value="no" selected>Tidak Ada Uraian (100% Pilihan Ganda)</option>
+                <option value="yes">Ada Soal Uraian (PG + Uraian)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="q-minutes">Waktu Mengerjakan (Menit)</label>
+              <input type="number" id="q-minutes" min="1" max="600" value="45" />
+            </div>
+          </div>
+
+          <!-- Kisi-Kisi Box with Clipboard, Clear, and Screenshot Upload -->
+          <div class="field" style="margin-bottom:0.9rem">
+            <div class="flex-between">
+              <label for="q-kisi">📌 Kisi-Kisi Materi (100% Terkunci ke Topik Ini)</label>
+              <div class="flex-row">
+                <button type="button" class="btn btn-sm btn-primary" onclick="pasteClipboardToKisi()">📋 Tempel dari Clipboard</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="clearKisiText()">🗑️ Hapus Teks</button>
+                <label class="btn btn-sm btn-warning" style="cursor:pointer">
+                  📸 Screenshot Kisi-Kisi
+                  <input type="file" accept="image/*" style="display:none" onchange="handleKisiScreenshot(event)" />
+                </label>
+              </div>
+            </div>
+
+            <div id="kisi-shot-preview" style="display:none;padding:0.75rem;border-radius:12px;border:1px solid var(--border-color);background:rgba(99,102,241,0.08);margin-top:0.4rem">
+              <div class="flex-between" style="margin-bottom:0.45rem">
+                <span style="font-size:0.8rem;font-weight:700">📸 Preview Screenshot Kisi-Kisi</span>
+                <button type="button" class="btn btn-sm" onclick="document.getElementById('kisi-shot-preview').style.display='none'">Tutup Preview</button>
+              </div>
+              <div class="grid-2">
+                <img id="kisi-shot-img" alt="Screenshot Kisi-Kisi" style="max-height:180px;object-fit:contain;border:1px solid var(--border-color)" />
+                <div style="font-size:0.82rem;color:var(--text-muted)">
+                  <p style="margin-bottom:0.5rem">Screenshot berhasil dimuat. Ketik atau tambahkan kata kunci bab dari gambar di bawah agar soal 100% terkunci:</p>
+                  <div class="flex-row">
+                    <button type="button" class="btn btn-sm" onclick="appendKisiTag('interaksi sosial, lembaga sosial, mobilitas sosial')">+ Sosiologi</button>
+                    <button type="button" class="btn btn-sm" onclick="appendKisiTag('kelangkaan, permintaan dan penawaran, produksi distribusi konsumsi')">+ Ekonomi</button>
+                    <button type="button" class="btn btn-sm" onclick="appendKisiTag('letak geografis, ASEAN, perdagangan antarpulau')">+ Geografi/ASEAN</button>
+                    <button type="button" class="btn btn-sm" onclick="appendKisiTag('fotosintesis, sistem pernapasan, hukum Newton, kalor')">+ IPA</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <textarea id="q-kisi" rows="4" placeholder="Masukkan poin kisi-kisi materi di sini (pisahkan dengan koma atau baris baru). Contoh: interaksi sosial, syarat kontak sosial dan komunikasi, lembaga sosial, kelangkaan, permintaan dan penawaran, kerja sama ASEAN..."></textarea>
+            <div style="font-size:0.76rem;color:var(--text-muted)">Catatan: Teks kisi-kisi tidak akan ikut muncul di dalam soal. Kunci jawaban &amp; pembahasan hanya muncul setelah tombol <b>Submit</b> ditekan.</div>
+          </div>
+
+          <div class="flex-between">
+            <div class="flex-row">
+              <button type="button" class="btn btn-sm" onclick="fillSampleKisi('IPS')">Contoh Kisi IPS</button>
+              <button type="button" class="btn btn-sm" onclick="fillSampleKisi('IPA')">Contoh Kisi IPA</button>
+              <button type="button" class="btn btn-sm" onclick="fillSampleKisi('Matematika')">Contoh Kisi MTK</button>
+              <button type="button" class="btn btn-sm" onclick="fillSampleKisi('Bahasa Inggris')">Contoh Kisi English</button>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="generateExamSession()">🚀 Buat Soal &amp; Mulai Kerjakan</button>
+          </div>
+        </div>
+
+        <!-- Active Exam Workspace -->
+        <div id="exam-workspace" class="surface card-pad" style="display:none">
+          <div class="flex-between" style="margin-bottom:0.85rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border-color)">
+            <div>
+              <h3 id="exam-title" style="font-size:1.15rem;font-weight:800">Ulangan</h3>
+              <p id="exam-subtitle" style="font-size:0.82rem;color:var(--text-muted)">Kerjakan terlebih dahulu sebelum menekan Submit.</p>
+            </div>
+            <div class="flex-row">
+              <span id="exam-timer-badge" class="badge" style="font-size:0.9rem;padding:0.4rem 0.85rem">⏱️ 45:00</span>
+              <span id="exam-progress-badge" class="badge">Terjawab: 0</span>
+              <button type="button" id="btn-submit-exam" class="btn btn-success" onclick="submitExam()">✅ Submit &amp; Lihat Kunci Jawaban</button>
+            </div>
+          </div>
+
+          <!-- Score Summary Banner (Shown ONLY after Submit) -->
+          <div id="exam-result-box" style="display:none;margin-bottom:1rem;padding:1rem;border-radius:14px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.12)"></div>
+
+          <!-- Batched Pagination Controls (for large counts up to 10.000.000.000) -->
+          <div id="exam-pagination" class="flex-between" style="display:none;margin-bottom:0.8rem;padding:0.65rem 0.85rem;border-radius:12px;border:1px solid var(--border-color);background:rgba(99,102,241,0.08)">
+            <button type="button" class="btn btn-sm" onclick="changeExamPage(-1)">⬅️ Sebelumnya</button>
+            <div class="flex-row">
+              <span id="exam-page-info" style="font-size:0.82rem;font-weight:700">Halaman 1</span>
+              <input type="number" id="jump-q-input" min="1" placeholder="Ke no..." style="width:95px;padding:0.35rem 0.55rem;font-size:0.8rem" />
+              <button type="button" class="btn btn-sm btn-primary" onclick="jumpToQuestionNumber()">Lompat</button>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="changeExamPage(1)">Berikutnya ➡️</button>
+          </div>
+
+          <div id="exam-questions-container"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           2. NILAI & BERAPA ORANG YANG PAKAI (REAL-TIME)
+      ========================================================== -->
+      <section id="panel-nilai" class="panel">
+        <!-- Section A: Riwayat Nilai Ulangan -->
+        <div class="surface card-pad">
+          <div class="flex-between" style="margin-bottom:0.85rem">
+            <div>
+              <h3 style="font-size:1.15rem;font-weight:800">📊 Rekap Nilai Ulangan &amp; Latihan</h3>
+              <p style="font-size:0.82rem;color:var(--text-muted)">Semua skor hasil mengerjakan soal tersimpan otomatis secara lokal dan real-time.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="clearGradeHistory()">🗑️ Hapus Riwayat Nilai</button>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:0.9rem">
+            <div class="stat-box">
+              <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700">NILAI TERAKHIR</div>
+              <div class="stat-val" id="val-latest-score">-</div>
+            </div>
+            <div class="stat-box">
+              <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700">RATA-RATA NILAI</div>
+              <div class="stat-val" id="val-avg-score">0</div>
+            </div>
+            <div class="stat-box">
+              <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700">NILAI TERTINGGI</div>
+              <div class="stat-val" id="val-max-score">0</div>
+            </div>
+            <div class="stat-box">
+              <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700">TOTAL ULANGAN SELESAI</div>
+              <div class="stat-val" id="val-total-attempts">0</div>
+            </div>
+          </div>
+
+          <div id="grade-history-list" style="display:flex;flex-direction:column;gap:0.55rem"></div>
+        </div>
+
+        <!-- Section B: Berapa Orang Yang Pakai (Live Real-Time Tab Sync + Local Telemetry) -->
+        <div class="surface card-pad">
+          <div class="flex-between" style="margin-bottom:0.85rem">
+            <div>
+              <h3 style="font-size:1.15rem;font-weight:800">👥 Berapa Orang Yang Pakai (Real-Time Telemetry)</h3>
+              <p style="font-size:0.82rem;color:var(--text-muted)">Pemantauan langsung tab/sesi aktif di perangkat ini secara real-time melalui <code>BroadcastChannel</code> + detak setiap detik, serta opsi simulasi trafik lokal.</p>
+            </div>
+            <div class="flex-row">
+              <span class="live-pill"><span class="live-dot"></span><span id="panel-live-heartbeat">SYNC AKTIF</span></span>
+              <button class="btn btn-sm" id="btn-toggle-sim" onclick="toggleTrafficSimulation()">🎛️ Simulasi Trafik: OFF</button>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:0.85rem">
+            <div class="stat-box">
+              <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700">TAB / PENGGUNA AKTIF REAL-TIME</div>
+              <div class="stat-val" id="val-realtime-tabs">1</div>
+            </div>
+            <div class="stat-box">
+              <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700">TOTAL SESI PERANGKAT INI</div>
+              <div class="stat-val" id="val-device-sessions">1</div>
+            </div>
+            <div class="stat-box">
+              <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700">DURASI SESI REAL-TIME</div>
+              <div class="stat-val" id="val-session-duration">00:00</div>
+            </div>
+            <div class="stat-box">
+              <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700">TOTAL PESAN ZANN AI</div>
+              <div class="stat-val" id="val-ai-messages">0</div>
+            </div>
+          </div>
+
+          <div id="usage-detail-note" style="font-size:0.8rem;color:var(--text-muted);padding:0.7rem 0.85rem;border-radius:12px;border:1px solid var(--border-color);background:rgba(15,23,42,0.3);margin-bottom:0.75rem"></div>
+
+          <div style="padding:0.7rem 0.85rem;border-radius:12px;border:1px solid var(--border-color);background:rgba(15,23,42,0.28)">
+            <div style="font-size:0.76rem;font-weight:700;color:var(--text-muted);margin-bottom:0.4rem">⚡ LOG AKTIVITAS REAL-TIME (TERBARU)</div>
+            <div id="realtime-activity-log" style="display:flex;flex-direction:column;gap:0.3rem;font-size:0.78rem;max-height:145px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           2C. ZANN AI CHAT (INGAT AI, PELAJARAN, GAME/PRO PLAYER, PROMPT)
+      ========================================================== -->
+      <section id="panel-ai" class="panel">
+        <div class="surface card-pad">
+          <div class="flex-between" style="margin-bottom:0.8rem">
+            <div>
+              <h2 style="font-size:1.2rem;font-weight:800">🤖 Zann AI — Asisten Cerdas &amp; Ingat AI</h2>
+              <p style="font-size:0.82rem;color:var(--text-muted)">Bisa menjawab semua pelajaran sekolah, sejarah game &amp; pro player (ML, Roblox, Free Fire, PUBG, Valorant, Minecraft, Genshin), matematika, kode, serta pembuat prompt.</p>
+            </div>
+            <div class="flex-row">
+              <button class="btn btn-sm" onclick="checkWebGpuWasm()">🔍 Cek WebGPU / WASM</button>
+              <button class="btn btn-sm btn-primary" onclick="createNewChat()">+ New Chat</button>
+            </div>
+          </div>
+
+          <!-- Ingat AI & Optional Gemini API Bar -->
+          <div class="grid-2" style="margin-bottom:0.85rem">
+            <div style="padding:0.65rem 0.8rem;border-radius:12px;border:1px solid var(--border-color);background:rgba(99,102,241,0.07)">
+              <div class="flex-between" style="margin-bottom:0.35rem">
+                <strong style="font-size:0.8rem">🧠 Ingat AI (Memori Otomatis &amp; Manual)</strong>
+                <button class="btn btn-sm btn-danger" onclick="clearAiMemory()">Reset Ingatan</button>
+              </div>
+              <div id="ai-memory-list" class="flex-row" style="font-size:0.76rem;color:var(--text-muted)">Belum ada catatan tersimpan. Ketik "ingat nama saya ..." di chat!</div>
+            </div>
+
+            <div style="padding:0.65rem 0.8rem;border-radius:12px;border:1px solid var(--border-color);background:rgba(6,182,212,0.07)">
+              <div style="font-size:0.8rem;font-weight:700;margin-bottom:0.35rem">🔑 Mode Hybrid: Lokal Cepat / Gemini API Key (Opsional)</div>
+              <div class="flex-row">
+                <input type="password" id="gemini-api-key" placeholder="Opsional: Tempel Gemini API Key..." style="flex:1;padding:0.45rem 0.65rem;font-size:0.8rem" onchange="saveGeminiKey(this.value)" />
+                <span id="ai-engine-badge" class="badge">Engine Lokal Aktif</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-layout">
+            <!-- Sidebar Chat History -->
+            <div style="border:1px solid var(--border-color);border-radius:14px;padding:0.75rem;background:rgba(15,23,42,0.35)">
+              <div class="flex-between" style="margin-bottom:0.55rem">
+                <strong style="font-size:0.8rem">CHAT HISTORY</strong>
+                <span id="chat-count-badge" class="badge">0</span>
+              </div>
+              <div id="chat-history-list" style="display:flex;flex-direction:column;gap:0.45rem;max-height:460px;overflow-y:auto"></div>
+            </div>
+
+            <!-- Active Chat Thread -->
+            <div style="display:flex;flex-direction:column;gap:0.65rem">
+              <div class="flex-between">
+                <div>
+                  <strong id="active-chat-title" style="font-size:0.98rem">Percakapan Baru</strong>
+                  <div style="font-size:0.75rem;color:var(--text-muted)">Markdown • Code Highlight • Edit • Regenerate • Stop • Auto Scroll</div>
+                </div>
+                <div class="flex-row">
+                  <button class="btn btn-sm" onclick="renameActiveChat()">✏️ Rename</button>
+                  <button class="btn btn-sm" onclick="regenerateLastAi()">🔄 Regenerate</button>
+                  <button class="btn btn-sm btn-danger" id="btn-stop-ai" onclick="stopAiTyping()" style="display:none">⏹️ Stop</button>
+                </div>
+              </div>
+
+              <div id="chat-messages-box" class="chat-messages"></div>
+
+              <div class="flex-row" style="gap:0.4rem">
+                <button class="btn btn-sm" onclick="quickAskAi('Siapa pro player legenda Mobile Legends Indonesia dan sejarah M-Series?')">🏆 Pro Player ML</button>
+                <button class="btn btn-sm" onclick="quickAskAi('Jelaskan sejarah game Roblox dan Free Fire')">🎮 Sejarah Roblox &amp; FF</button>
+                <button class="btn btn-sm" onclick="quickAskAi('Buatkan prompt gambar anime cyberpunk keren')">✨ Bikin Prompt</button>
+                <button class="btn btn-sm" onclick="quickAskAi('Hitung 245 * 18 + 90')">🧮 Hitung Cepat</button>
+              </div>
+
+              <div class="flex-row" style="align-items:stretch">
+                <textarea id="ai-user-input" rows="2" placeholder="Tanya apa saja ke Zann AI (pelajaran sekolah, game ML/Roblox/FF, pro player, buat prompt, hitungan, kode, atau ketik 'ingat ...')..." onkeydown="handleAiKeydown(event)" style="flex:1"></textarea>
+                <button class="btn btn-primary" onclick="sendAiMessage()">Kirim ➤</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           3. FOTO, KAMERA, AI IMAGE CREATOR & PROFILE PICTURE MAKER
+      ========================================================== -->
+      <section id="panel-media" class="panel">
+        <div class="grid-2">
+          <!-- Image Support & Gallery -->
+          <div class="surface card-pad">
+            <div class="flex-between" style="margin-bottom:0.7rem">
+              <h3 style="font-size:1.05rem;font-weight:800">🖼️ Image Support &amp; Gallery</h3>
+              <label class="btn btn-sm btn-primary" style="cursor:pointer">
+                + Upload Foto
+                <input type="file" accept="image/*" multiple style="display:none" onchange="handleGalleryUpload(event)" />
+              </label>
+            </div>
+            <div id="dropzone-img" ondragover="event.preventDefault()" ondrop="handleGalleryDrop(event)" style="border:2px dashed var(--border-color);border-radius:14px;padding:1.1rem;text-align:center;font-size:0.84rem;color:var(--text-muted)">
+              Drag &amp; Drop foto di sini atau klik Upload Foto
+            </div>
+            <div id="gallery-grid" class="thumb-grid"></div>
+
+            <!-- Image Viewer with Zoom -->
+            <div id="image-viewer-box" style="display:none;margin-top:0.85rem;padding:0.75rem;border-radius:14px;border:1px solid var(--border-color);background:rgba(2,6,23,0.6)">
+              <div class="flex-between" style="margin-bottom:0.5rem">
+                <strong id="viewer-title" style="font-size:0.82rem">Image Viewer</strong>
+                <div class="flex-row">
+                  <button class="btn btn-sm" onclick="zoomViewer(-0.2)">➖</button>
+                  <span id="viewer-zoom-label" style="font-size:0.8rem">100%</span>
+                  <button class="btn btn-sm" onclick="zoomViewer(0.2)">➕</button>
+                  <button class="btn btn-sm btn-success" onclick="downloadViewerImage()">⬇️ Download</button>
+                  <button class="btn btn-sm btn-danger" onclick="document.getElementById('image-viewer-box').style.display='none'">✕</button>
+                </div>
+              </div>
+              <div style="overflow:auto;max-height:280px;text-align:center">
+                <img id="viewer-img" alt="Preview" style="max-width:100%;transition:transform 0.2s ease" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Camera Support -->
+          <div class="surface card-pad">
+            <div class="flex-between" style="margin-bottom:0.7rem">
+              <h3 style="font-size:1.05rem;font-weight:800">📷 Camera Support</h3>
+              <div class="flex-row">
+                <button class="btn btn-sm btn-primary" onclick="startCamera('user')">Front Camera</button>
+                <button class="btn btn-sm" onclick="startCamera('environment')">Rear Camera</button>
+                <button class="btn btn-sm btn-success" onclick="captureCameraPhoto()">📸 Take Photo</button>
+                <button class="btn btn-sm btn-danger" onclick="stopCamera()">⏹️</button>
+              </div>
+            </div>
+            <video id="camera-video" autoplay playsinline style="width:100%;max-height:220px;background:#020617"></video>
+            <div id="camera-capture-box" style="display:none;margin-top:0.7rem">
+              <img id="camera-captured-img" alt="Hasil Foto Kamera" style="max-height:180px;border:1px solid var(--border-color)" />
+              <div style="margin-top:0.45rem">
+                <button class="btn btn-sm btn-success" onclick="downloadCapturedPhoto()">⬇️ Download Photo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- AI Image Creator -->
+          <div class="surface card-pad">
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.7rem">🎨 AI Image Creator (Generator Kanvas Lokal)</h3>
+            <div class="field" style="margin-bottom:0.6rem">
+              <label>Prompt Input</label>
+              <input type="text" id="img-gen-prompt" placeholder="Contoh: Kota futuristik neon dengan langit galaksi..." />
+            </div>
+            <div class="field" style="margin-bottom:0.6rem">
+              <label>Negative Prompt</label>
+              <input type="text" id="img-gen-neg" placeholder="blur, low quality, noise, watermark..." />
+            </div>
+            <div class="grid-2" style="margin-bottom:0.7rem">
+              <div class="field">
+                <label>Style Selection</label>
+                <select id="img-gen-style">
+                  <option value="Cyberpunk">Cyberpunk</option>
+                  <option value="Anime">Anime</option>
+                  <option value="Aesthetic">Aesthetic</option>
+                  <option value="Realistic">Realistic</option>
+                  <option value="Dark">Dark Fantasy</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Image Ratio</label>
+                <select id="img-gen-ratio">
+                  <option value="1:1">1:1 (Square)</option>
+                  <option value="16:9">16:9 (Landscape)</option>
+                  <option value="9:16">9:16 (Portrait)</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex-row" style="margin-bottom:0.7rem">
+              <button class="btn btn-primary" onclick="generateArtCanvas()">✨ Generate Image</button>
+              <button class="btn btn-success" onclick="downloadArtCanvas()">⬇️ Download Image</button>
+            </div>
+            <canvas id="art-canvas" width="512" height="320" style="border:1px solid var(--border-color);background:#020617"></canvas>
+          </div>
+
+          <!-- AI Profile Picture Maker -->
+          <div class="surface card-pad">
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.7rem">🪪 AI Profile Picture Maker</h3>
+            <div class="grid-2" style="margin-bottom:0.6rem">
+              <div class="field">
+                <label>Gaya PP</label>
+                <select id="pp-style" onchange="renderPpCanvas()">
+                  <option value="Anime">Anime</option>
+                  <option value="Gaming">Gaming</option>
+                  <option value="Aesthetic">Aesthetic</option>
+                  <option value="Dark">Dark</option>
+                  <option value="Cyberpunk">Cyberpunk</option>
+                  <option value="Realistic">Realistic</option>
+                  <option value="Cartoon">Cartoon</option>
+                  <option value="Custom">Custom</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Teks / Nama PP</label>
+                <input type="text" id="pp-text" value="ZANNV3" oninput="renderPpCanvas()" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0.6rem">
+              <div class="field">
+                <label>Warna Filter (Hue)</label>
+                <input type="range" id="pp-hue" min="0" max="360" value="220" oninput="renderPpCanvas()" />
+              </div>
+              <div class="field">
+                <label>Zoom / Crop</label>
+                <input type="range" id="pp-zoom" min="0.6" max="1.8" step="0.05" value="1" oninput="renderPpCanvas()" />
+              </div>
+            </div>
+            <div class="flex-row" style="margin-bottom:0.7rem">
+              <label class="btn btn-sm" style="cursor:pointer">
+                🖼️ Gabung Foto
+                <input type="file" accept="image/*" style="display:none" onchange="loadPpOverlayImage(event)" />
+              </label>
+              <button class="btn btn-sm btn-success" onclick="downloadPpCanvas()">⬇️ Download PP</button>
+            </div>
+            <canvas id="pp-canvas" width="320" height="320" style="border:1px solid var(--border-color);background:#020617"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           4. VIDEO SUPPORT & FILE SUPPORT (PDF, DOCX, TXT, XLSX, CSV, PPTX)
+      ========================================================== -->
+      <section id="panel-files" class="panel">
+        <div class="grid-2">
+          <!-- Video Support -->
+          <div class="surface card-pad">
+            <div class="flex-between" style="margin-bottom:0.7rem">
+              <h3 style="font-size:1.05rem;font-weight:800">🎬 Video Support &amp; Frame Extractor</h3>
+              <label class="btn btn-sm btn-primary" style="cursor:pointer">
+                + Upload Video
+                <input type="file" accept="video/*" style="display:none" onchange="handleVideoUpload(event)" />
+              </label>
+            </div>
+            <video id="video-player" controls style="width:100%;max-height:240px;background:#020617"></video>
+            <div id="video-info-box" style="margin-top:0.6rem;font-size:0.82rem;color:var(--text-muted)">Belum ada video dipilih.</div>
+            <div class="flex-row" style="margin-top:0.6rem">
+              <button class="btn btn-sm btn-warning" onclick="extractVideoFrame()">🎞️ Extract Video Frame / Thumbnail</button>
+            </div>
+            <div id="video-frames-grid" class="thumb-grid"></div>
+          </div>
+
+          <!-- File Support -->
+          <div class="surface card-pad">
+            <div class="flex-between" style="margin-bottom:0.7rem">
+              <h3 style="font-size:1.05rem;font-weight:800">📄 File Reader (PDF, DOCX, TXT, XLSX, CSV, PPTX)</h3>
+              <label class="btn btn-sm btn-primary" style="cursor:pointer">
+                + Upload File
+                <input type="file" accept=".pdf,.docx,.txt,.xlsx,.csv,.pptx" style="display:none" onchange="handleDocumentUpload(event)" />
+              </label>
+            </div>
+            <div id="uploaded-files-list" style="display:flex;flex-direction:column;gap:0.4rem;margin-bottom:0.75rem"></div>
+            <textarea id="file-extracted-text" rows="8" placeholder="Teks hasil ekstraksi file akan tampil di sini..."></textarea>
+            <div class="flex-row" style="margin-top:0.6rem">
+              <button class="btn btn-sm" onclick="copyTextSafe(document.getElementById('file-extracted-text').value)">📋 Copy Text</button>
+              <button class="btn btn-sm btn-success" onclick="downloadExtractedText()">⬇️ Download TXT</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           5. PROMPT GENERATOR & CODING ASSISTANT
+      ========================================================== -->
+      <section id="panel-code" class="panel">
+        <!-- Prompt Generator -->
+        <div class="surface card-pad">
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.7rem">✨ Prompt Generator Lokal</h3>
+          <div class="grid-3" style="margin-bottom:0.7rem">
+            <div class="field">
+              <label>Kategori Prompt</label>
+              <select id="pg-category">
+                <option value="Image Prompt">Image Prompt</option>
+                <option value="Video Prompt">Video Prompt</option>
+                <option value="Website Prompt">Website Prompt</option>
+                <option value="Coding Prompt">Coding Prompt</option>
+                <option value="Logo Prompt">Logo Prompt</option>
+                <option value="Anime Prompt">Anime Prompt</option>
+                <option value="Photography Prompt">Photography Prompt</option>
+                <option value="Realistic Prompt">Realistic Prompt</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column:span 2">
+              <label>Topik / Ide Utama</label>
+              <input type="text" id="pg-topic" placeholder="Contoh: Dashboard e-learning modern dengan tema futuristik..." />
+            </div>
+          </div>
+          <div class="flex-row" style="margin-bottom:0.7rem">
+            <button class="btn btn-primary btn-sm" onclick="generatePromptAction('generate')">Generate Prompt</button>
+            <button class="btn btn-sm" onclick="generatePromptAction('improve')">Improve Prompt</button>
+            <button class="btn btn-sm" onclick="generatePromptAction('expand')">Expand Prompt</button>
+            <button class="btn btn-sm" onclick="generatePromptAction('translate')">Translate (ID/EN)</button>
+            <button class="btn btn-sm" onclick="copyTextSafe(document.getElementById('pg-output').value)">📋 Copy</button>
+            <button class="btn btn-sm btn-success" onclick="downloadPromptTxt()">⬇️ Download</button>
+          </div>
+          <textarea id="pg-output" rows="4" placeholder="Hasil prompt akan muncul di sini..."></textarea>
+        </div>
+
+        <!-- Coding Assistant -->
+        <div class="surface card-pad">
+          <div class="flex-between" style="margin-bottom:0.7rem">
+            <h3 style="font-size:1.05rem;font-weight:800">💻 Coding Assistant &amp; Sandbox Preview</h3>
+            <div class="flex-row">
+              <button class="btn btn-sm btn-primary" onclick="runCodePreview()">▶️ Run Preview</button>
+              <button class="btn btn-sm" onclick="formatCodeEditors()">🧹 Format Code</button>
+              <button class="btn btn-sm" onclick="copyFullCode()">📋 Copy Code</button>
+              <button class="btn btn-sm btn-success" onclick="downloadFullCode()">⬇️ Download HTML</button>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:0.75rem">
+            <div class="field">
+              <label>HTML Editor</label>
+              <textarea id="code-html" rows="7"><div class="box"><h2>Halo dari ZannV3 Sandbox!</h2><p id="demo">Klik tombol di bawah.</p><button onclick="ubah()">Ubah Teks</button></div></textarea>
+            </div>
+            <div class="field">
+              <label>CSS Editor</label>
+              <textarea id="code-css" rows="7">body{font-family:sans-serif;padding:16px;background:#0f172a;color:#f8fafc}.box{padding:16px;border-radius:12px;background:#1e293b}button{padding:8px 14px;border-radius:8px;border:0;background:#6366f1;color:#fff;cursor:pointer}</textarea>
+            </div>
+            <div class="field">
+              <label>JavaScript Editor</label>
+              <textarea id="code-js" rows="7">function ubah(){document.getElementById('demo').textContent='Kode JavaScript berjalan lancar!';}</textarea>
+            </div>
+          </div>
+          <iframe id="code-preview-frame" sandbox="allow-scripts" style="width:100%;height:210px;border:1px solid var(--border-color);background:#fff"></iframe>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           6. AI TOOLS CENTER (15 TOOLS)
+      ========================================================== -->
+      <section id="panel-tools" class="panel">
+        <div class="surface card-pad">
+          <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:0.4rem">🧰 AI Tools Center (15 Tools Lengkap)</h3>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.9rem">Pilih alat di bawah ini — semua berjalan lokal dan interaktif di browser.</p>
+
+          <div class="grid-3" style="margin-bottom:1rem">
+            <button class="btn" onclick="switchTab('ai')">1. 🤖 AI Chat</button>
+            <button class="btn" onclick="switchTab('media')">2. 🎨 Image Creator</button>
+            <button class="btn" onclick="switchTab('media')">3. 🖼️ Photo Editor</button>
+            <button class="btn" onclick="switchTab('files')">4. 🎬 Video Analyzer</button>
+            <button class="btn" onclick="switchTab('files')">5. 📄 PDF Reader</button>
+            <button class="btn" onclick="switchTab('code')">6. ✨ Prompt Generator</button>
+            <button class="btn" onclick="switchTab('media')">7. 🪪 Profile Picture Maker</button>
+            <button class="btn" onclick="openMiniTool('translator')">8. 🌐 Translator</button>
+            <button class="btn" onclick="openMiniTool('summarizer')">9. 📝 Text Summarizer</button>
+            <button class="btn" onclick="openMiniTool('calculator')">10. 🧮 Math Calculator</button>
+            <button class="btn" onclick="switchTab('code')">11. 💻 Coding Assistant</button>
+            <button class="btn" onclick="openMiniTool('writer')">12. ✍️ Writing Assistant</button>
+            <button class="btn" onclick="openMiniTool('logo')">13. 🛡️ Logo Maker</button>
+            <button class="btn" onclick="openMiniTool('doc')">14. 📑 Document Creator</button>
+            <button class="btn" onclick="openMiniTool('voice')">15. 🎙️ Voice Assistant</button>
+          </div>
+
+          <div id="mini-tool-workspace" style="padding:1rem;border-radius:14px;border:1px solid var(--border-color);background:rgba(99,102,241,0.06)"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           7. SETTINGS & LOCAL STORAGE
+      ========================================================== -->
+      <section id="panel-settings" class="panel">
+        <div class="surface card-pad">
+          <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:0.85rem">⚙️ Pengaturan, Latar Belakang Galeri &amp; Local Storage</h3>
+
+          <!-- Dedicated Gallery Background Settings Card -->
+          <div style="padding:0.9rem;border-radius:14px;border:1px solid var(--border-color);background:rgba(99,102,241,0.06);margin-bottom:1rem">
+            <div class="flex-between" style="margin-bottom:0.6rem">
+              <strong>🖼️ Latar Belakang Galeri (Mode Samar &amp; Mode Terang)</strong>
+              <div class="flex-row">
+                <label class="btn btn-sm btn-primary" style="cursor:pointer">
+                  📁 Pilih Foto dari Galeri
+                  <input type="file" accept="image/*" style="display:none" onchange="handleWallpaperUpload(event)" />
+                </label>
+                <button class="btn btn-sm" onclick="toggleBgMode()">🌗 Ganti Mode Samar / Terang</button>
+                <button class="btn btn-sm btn-danger" onclick="clearWallpaper()">🗑️ Hapus Latar</button>
+              </div>
+            </div>
+            <p style="font-size:0.8rem;color:var(--text-muted)">Gunakan <b>Mode Samar</b> agar kartu menu lebih pekat dan tulisan mudah dibaca, atau <b>Mode Terang</b> agar foto latar belakang dari galeri terlihat lebih jelas dan terang.</p>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:1rem">
+            <div class="field">
+              <label>Tema Tampilan</label>
+              <select id="set-theme" onchange="setTheme(this.value)">
+                <option value="dark">Dark Mode</option>
+                <option value="light">Light Mode</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Bahasa Antarmuka</label>
+              <select id="set-lang" onchange="savePreferences()">
+                <option value="id">Bahasa Indonesia</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ukuran Font</label>
+              <select id="set-font" onchange="setFontScale(this.value)">
+                <option value="14px">Kecil (14px)</option>
+                <option value="16px" selected>Normal (16px)</option>
+                <option value="18px">Besar (18px)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex-row" style="margin-bottom:1rem">
+            <button class="btn btn-primary" onclick="replayIntroSplash()">🎬 Putar Ulang Intro ZannV3</button>
+            <button class="btn btn-success" onclick="exportAllData()">⬇️ Export Data (JSON)</button>
+            <label class="btn" style="cursor:pointer">
+              ⬆️ Import Data (JSON)
+              <input type="file" accept=".json" style="display:none" onchange="importAllData(event)" />
+            </label>
+            <button class="btn btn-warning" onclick="clearChatHistory()">🧹 Clear Chat History</button>
+            <button class="btn btn-danger" onclick="clearAllLocalData()">🗑️ Clear All Local Data</button>
+          </div>
+
+          <div id="storage-stats" style="font-size:0.84rem;color:var(--text-muted)"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* =====================================================================
+       0. SAFE STORAGE & INTRO ANIMATION ("ZannV3" ONE LETTER BY ONE LETTER)
+    ====================================================================== */
+    const STORAGE_KEYS = {
+      PREFS: 'zannv3_prefs',
+      CHATS: 'zannv3_chats',
+      MEMORY: 'zannv3_memory',
+      PROMPTS: 'zannv3_prompts',
+      GALLERY: 'zannv3_gallery',
+      WALLPAPER: 'zannv3_wallpaper',
+      GRADES: 'zannv3_grades',
+      USAGE: 'zannv3_usage'
+    };
+
+    function safeGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // Ignore quota errors cleanly
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function copyTextSafe(text) {
+      if (!text) return;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Berhasil disalin ke clipboard!');
+      } catch (e) {
+        showToast('Gagal menyalin otomatis.');
+      }
+      ta.remove();
+    }
+
+    let introTimer = null;
+    function playIntroSplash() {
+      const splash = document.getElementById('intro-splash');
+      const word = document.getElementById('intro-word');
+      if (!splash || !word) return;
+      if (introTimer) clearTimeout(introTimer);
+      splash.style.display = 'flex';
+      splash.style.opacity = '1';
+      word.innerHTML = '';
+
+      const chars = ['Z', 'a', 'n', 'n', 'V', '3'];
+      chars.forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'intro-char';
+        span.textContent = ch;
+        span.style.animationDelay = (idx * 200) + 'ms';
+        word.appendChild(span);
+      });
+
+      introTimer = setTimeout(hideIntroSplash, 2200);
+    }
+
+    function hideIntroSplash() {
+      if (introTimer) clearTimeout(introTimer);
+      const splash = document.getElementById('intro-splash');
+      if (!splash) return;
+      splash.style.pointerEvents = 'none';
+      splash.style.opacity = '0';
+      setTimeout(() => {
+        splash.style.display = 'none';
+      }, 380);
+    }
+
+    function replayIntroSplash() {
+      const splash = document.getElementById('intro-splash');
+      if (splash) splash.style.pointerEvents = 'auto';
+      playIntroSplash();
+    }
+
+    /* =====================================================================
+       1. THEME, WALLPAPER (MODE SAMAR & TERANG) & NAVIGATION
+    ====================================================================== */
+    const State = {
+      prefs: safeGet(STORAGE_KEYS.PREFS, { theme: 'dark', lang: 'id', fontScale: '16px', bgMode: 'samar', bgBlur: 4, bgBright: 65, geminiKey: '' }),
+      chats: safeGet(STORAGE_KEYS.CHATS, []),
+      activeChatId: null,
+      memory: safeGet(STORAGE_KEYS.MEMORY, []),
+      gallery: safeGet(STORAGE_KEYS.GALLERY, []),
+      grades: safeGet(STORAGE_KEYS.GRADES, []),
+      usage: safeGet(STORAGE_KEYS.USAGE, { sessions: 0, firstSeen: new Date().toLocaleString('id-ID'), lastSeen: new Date().toLocaleString('id-ID'), simSeed: 1240, simActive: 86 }),
+      uploadedDocs: [],
+      exam: null,
+      timerInterval: null,
+      cameraStream: null,
+      viewerSrc: '',
+      viewerZoom: 1,
+      ppOverlayImg: null,
+      tabId: 'tab_' + Math.random().toString(36).slice(2, 10),
+      activeTabs: {},
+      sessionStartMs: Date.now(),
+      simEnabled: false,
+      activityLogs: [],
+      aiTypingTimer: null
+    };
+
+    /* =====================================================================
+       1B. TRUE REAL-TIME SYNC ENGINE (BroadcastChannel + storage + 1s Heartbeat)
+    ====================================================================== */
+    let realtimeChannel = null;
+    try {
+      if ('BroadcastChannel' in window) {
+        realtimeChannel = new BroadcastChannel('zannv3_realtime_sync');
+      }
+    } catch (e) {}
+
+    function logRealtimeActivity(msg) {
+      const stamp = new Date().toLocaleTimeString('id-ID');
+      State.activityLogs.unshift('[' + stamp + '] ' + msg);
+      State.activityLogs = State.activityLogs.slice(0, 20);
+      const box = document.getElementById('realtime-activity-log');
+      if (box) {
+        box.innerHTML = State.activityLogs.map((l) => '<div>• ' + escapeHtml(l) + '</div>').join('');
+      }
+    }
+
+    function broadcastSync(type, payload) {
+      const packet = { sender: State.tabId, type, payload, ts: Date.now() };
+      try {
+        if (realtimeChannel) realtimeChannel.postMessage(packet);
+      } catch (e) {}
+      try {
+        localStorage.setItem('zannv3_rt_ping', JSON.stringify(packet));
+      } catch (e) {}
+    }
+
+    function applyIncomingSync(packet) {
+      if (!packet || packet.sender === State.tabId) return;
+      const now = Date.now();
+      State.activeTabs[packet.sender] = now;
+
+      if (packet.type === 'HEARTBEAT_PING') {
+        broadcastSync('HEARTBEAT_PONG', { at: now });
+      } else if (packet.type === 'WALLPAPER_SYNC') {
+        const wp = document.getElementById('custom-wallpaper');
+        if (wp) wp.style.backgroundImage = packet.payload.url ? 'url("' + packet.payload.url + '")' : '';
+        State.prefs.bgMode = packet.payload.bgMode || State.prefs.bgMode;
+        State.prefs.bgBlur = packet.payload.bgBlur ?? State.prefs.bgBlur;
+        State.prefs.bgBright = packet.payload.bgBright ?? State.prefs.bgBright;
+        if (document.getElementById('wp-blur-slider')) document.getElementById('wp-blur-slider').value = State.prefs.bgBlur;
+        if (document.getElementById('wp-bright-slider')) document.getElementById('wp-bright-slider').value = State.prefs.bgBright;
+        applyBgMode(true);
+        logRealtimeActivity('Sinkronisasi latar belakang & mode dari tab lain');
+      } else if (packet.type === 'PREFS_SYNC') {
+        State.prefs = Object.assign({}, State.prefs, packet.payload);
+        setTheme(State.prefs.theme || 'dark', true);
+        setFontScale(State.prefs.fontScale || '16px', true);
+        applyBgMode(true);
+        logRealtimeActivity('Sinkronisasi pengaturan tampilan dari tab lain');
+      } else if (packet.type === 'GRADES_SYNC') {
+        State.grades = safeGet(STORAGE_KEYS.GRADES, []);
+        renderGradesAndUsersPanel();
+        logRealtimeActivity('Nilai ulangan baru diterima secara real-time');
+      } else if (packet.type === 'CHAT_SYNC') {
+        State.chats = safeGet(STORAGE_KEYS.CHATS, []);
+        State.memory = safeGet(STORAGE_KEYS.MEMORY, []);
+        renderChatHistory();
+        renderActiveChat();
+        renderAiMemory();
+        renderGradesAndUsersPanel();
+        logRealtimeActivity('Percakapan Zann AI disinkronkan antar tab');
+      }
+      renderGradesAndUsersPanel();
+    }
+
+    if (realtimeChannel) {
+      realtimeChannel.onmessage = (ev) => applyIncomingSync(ev.data);
+    }
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'zannv3_rt_ping' && ev.newValue) {
+        try {
+          applyIncomingSync(JSON.parse(ev.newValue));
+        } catch (e) {}
+      } else if (ev.key === STORAGE_KEYS.GRADES) {
+        State.grades = safeGet(STORAGE_KEYS.GRADES, []);
+        renderGradesAndUsersPanel();
+      } else if (ev.key === STORAGE_KEYS.WALLPAPER) {
+        const savedWp = safeGet(STORAGE_KEYS.WALLPAPER, '');
+        const wp = document.getElementById('custom-wallpaper');
+        if (wp) wp.style.backgroundImage = savedWp ? 'url("' + savedWp + '")' : '';
+        updateWallpaperAppearance(true);
+      }
+    });
+
+    function startRealtimeHeartbeat() {
+      State.activeTabs[State.tabId] = Date.now();
+      broadcastSync('HEARTBEAT_PING', { at: Date.now() });
+      setInterval(() => {
+        const now = Date.now();
+        State.activeTabs[State.tabId] = now;
+        Object.keys(State.activeTabs).forEach((id) => {
+          if (now - State.activeTabs[id] > 5000) delete State.activeTabs[id];
+        });
+        broadcastSync('HEARTBEAT_PING', { at: now });
+
+        const clockEl = document.getElementById('live-clock-text');
+        if (clockEl) {
+          const liveCount = getRealtimeActiveCount();
+          clockEl.textContent = 'LIVE • ' + new Date().toLocaleTimeString('id-ID') + ' • ' + liveCount + ' Aktif';
+        }
+
+        const hbEl = document.getElementById('panel-live-heartbeat');
+        if (hbEl) hbEl.textContent = 'DETAK ' + new Date().toLocaleTimeString('id-ID');
+
+        const durEl = document.getElementById('val-session-duration');
+        if (durEl) {
+          const elapsedSec = Math.floor((now - State.sessionStartMs) / 1000);
+          const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+          const ss = String(elapsedSec % 60).padStart(2, '0');
+          durEl.textContent = mm + ':' + ss;
+        }
+
+        const rtEl = document.getElementById('val-realtime-tabs');
+        if (rtEl) rtEl.textContent = getRealtimeActiveCount().toLocaleString('id-ID');
+      }, 1000);
+    }
+
+    function getRealtimeActiveCount() {
+      const realTabs = Math.max(1, Object.keys(State.activeTabs).length);
+      if (!State.simEnabled) return realTabs;
+      const wave = Math.floor(Math.sin(Date.now() / 4000) * 6);
+      return realTabs + Math.max(12, (State.usage.simActive || 86) + wave);
+    }
+
+    function toggleTrafficSimulation() {
+      State.simEnabled = !State.simEnabled;
+      const btn = document.getElementById('btn-toggle-sim');
+      if (btn) btn.textContent = State.simEnabled ? '🎛️ Simulasi Trafik: ON' : '🎛️ Simulasi Trafik: OFF';
+      logRealtimeActivity(State.simEnabled ? 'Mode simulasi trafik lokal diaktifkan' : 'Mode simulasi trafik lokal dimatikan (100% tab nyata)');
+      renderGradesAndUsersPanel();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+
+      const targetPanel = document.getElementById('panel-' + tabId);
+      if (targetPanel) targetPanel.classList.add('active');
+
+      const targetBtn = document.querySelector('.tab-btn[data-tab="' + tabId + '"]');
+      if (targetBtn) targetBtn.classList.add('active');
+
+      if (tabId === 'nilai') renderGradesAndUsersPanel();
+      if (tabId === 'settings') updateStorageStats();
+      if (tabId === 'code') runCodePreview();
+    }
+
+    function setTheme(mode, silentSync) {
+      State.prefs.theme = mode;
+      const html = document.documentElement;
+      if (mode === 'light') {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        document.getElementById('btn-theme').textContent = '☀️ Light';
+      } else {
+        html.classList.remove('light');
+        html.classList.add('dark');
+        document.getElementById('btn-theme').textContent = '🌙 Dark';
+      }
+      const sel = document.getElementById('set-theme');
+      if (sel) sel.value = mode;
+      safeSet(STORAGE_KEYS.PREFS, State.prefs);
+      if (!silentSync) broadcastSync('PREFS_SYNC', State.prefs);
+    }
+
+    function toggleTheme() {
+      setTheme(State.prefs.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    function applyBgMode(silentSync) {
+      const btn = document.getElementById('btn-bg-mode');
+      if (State.prefs.bgMode === 'terang') {
+        document.body.classList.add('bg-mode-terang');
+        if (btn) btn.textContent = '🔆 Mode Terang';
+      } else {
+        document.body.classList.remove('bg-mode-terang');
+        if (btn) btn.textContent = '🌫️ Mode Samar';
+      }
+      updateWallpaperAppearance(silentSync);
+    }
+
+    function updateWallpaperAppearance(silentSync) {
+      const wp = document.getElementById('custom-wallpaper');
+      const blurSlider = document.getElementById('wp-blur-slider');
+      const brightSlider = document.getElementById('wp-bright-slider');
+      const statusBadge = document.getElementById('wp-status-badge');
+
+      const blurVal = blurSlider ? Number(blurSlider.value) : (State.prefs.bgBlur ?? 4);
+      const brightVal = brightSlider ? Number(brightSlider.value) : (State.prefs.bgBright ?? 65);
+      State.prefs.bgBlur = blurVal;
+      State.prefs.bgBright = brightVal;
+
+      if (wp) {
+        const effectiveBlur = State.prefs.bgMode === 'terang' ? Math.max(0, Math.floor(blurVal / 2)) : blurVal;
+        const effectiveBright = State.prefs.bgMode === 'terang' ? Math.min(130, brightVal + 25) : brightVal;
+        wp.style.filter = 'brightness(' + (effectiveBright / 100) + ') blur(' + effectiveBlur + 'px)';
+      }
+
+      if (statusBadge) {
+        const hasCustom = !!(wp && wp.style.backgroundImage);
+        statusBadge.textContent = (hasCustom ? 'Foto Galeri Aktif' : 'Latar Default') + ' • ' + (State.prefs.bgMode === 'terang' ? 'Mode Terang' : 'Mode Samar');
+      }
+      safeSet(STORAGE_KEYS.PREFS, State.prefs);
+      if (!silentSync) {
+        broadcastSync('WALLPAPER_SYNC', {
+          url: safeGet(STORAGE_KEYS.WALLPAPER, ''),
+          bgMode: State.prefs.bgMode,
+          bgBlur: State.prefs.bgBlur,
+          bgBright: State.prefs.bgBright
+        });
+      }
+    }
+
+    function toggleBgMode() {
+      State.prefs.bgMode = State.prefs.bgMode === 'samar' ? 'terang' : 'samar';
+      applyBgMode();
+      safeSet(STORAGE_KEYS.PREFS, State.prefs);
+      logRealtimeActivity('Mode latar diubah ke ' + (State.prefs.bgMode === 'terang' ? 'Mode Terang' : 'Mode Samar'));
+      showToast('Tampilan diubah ke ' + (State.prefs.bgMode === 'terang' ? 'Mode Terang' : 'Mode Samar'));
+    }
+
+    function handleWallpaperUpload(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        document.getElementById('custom-wallpaper').style.backgroundImage = 'url("' + dataUrl + '")';
+        safeSet(STORAGE_KEYS.WALLPAPER, dataUrl);
+        applyBgMode();
+        logRealtimeActivity('Foto latar galeri diperbarui (' + file.name + ')');
+        showToast('Latar belakang galeri berhasil dipasang & disinkronkan!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearWallpaper() {
+      document.getElementById('custom-wallpaper').style.backgroundImage = '';
+      localStorage.removeItem(STORAGE_KEYS.WALLPAPER);
+      updateWallpaperAppearance();
+      logRealtimeActivity('Latar belakang direset ke default');
+      showToast('Latar belakang dikembalikan ke default.');
+    }
+
+    function setFontScale(val, silentSync) {
+      State.prefs.fontScale = val;
+      document.documentElement.style.setProperty('--font-scale', val);
+      safeSet(STORAGE_KEYS.PREFS, State.prefs);
+      if (!silentSync) broadcastSync('PREFS_SYNC', State.prefs);
+    }
+
+    function savePreferences() {
+      State.prefs.lang = document.getElementById('set-lang').value;
+      safeSet(STORAGE_KEYS.PREFS, State.prefs);
+      broadcastSync('PREFS_SYNC', State.prefs);
+    }
+
+    /* =====================================================================
+       2. GENERATOR SOAL TERKUNCI KISI-KISI + JENIS ULANGAN + TINGKAT KELAS
+    ====================================================================== */
+    const LEVEL_GRADES = {
+      PAUD: ['PAUD A (Usia 3-4 Tahun)', 'PAUD B (Usia 4-5 Tahun)'],
+      TK: ['TK A', 'TK B'],
+      SD: ['Kelas 1 SD', 'Kelas 2 SD', 'Kelas 3 SD', 'Kelas 4 SD', 'Kelas 5 SD', 'Kelas 6 SD'],
+      SMP: ['Kelas 7 SMP', 'Kelas 8 SMP', 'Kelas 9 SMP'],
+      SMA: ['Kelas 10 SMA', 'Kelas 11 SMA', 'Kelas 12 SMA'],
+      SMK: ['Kelas 10 SMK', 'Kelas 11 SMK', 'Kelas 12 SMK']
+    };
+
+    function syncGradeOptions() {
+      const lvl = document.getElementById('q-level').value;
+      const gradeSel = document.getElementById('q-grade');
+      const list = LEVEL_GRADES[lvl] || ['Kelas 7 SMP'];
+      gradeSel.innerHTML = list.map((g) => '<option value="' + g + '">' + g + '</option>').join('');
+    }
+
+    function setQuickCount(n) {
+      document.getElementById('q-count').value = n;
+      checkLargeCountNotice();
+    }
+
+    function checkLargeCountNotice() {
+      const v = Number(document.getElementById('q-count').value || 0);
+      document.getElementById('large-count-note').style.display = v > 500 ? 'block' : 'none';
+    }
+
+    async function pasteClipboardToKisi() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const txt = await navigator.clipboard.readText();
+          if (txt) {
+            const area = document.getElementById('q-kisi');
+            area.value = area.value ? area.value + '\n' + txt : txt;
+            showToast('Kisi-kisi berhasil ditempel dari clipboard!');
+            return;
+          }
+        }
+      } catch (e) {}
+      showToast('Tekan & tahan di kotak kisi-kisi lalu pilih Tempel (Paste).');
+    }
+
+    function clearKisiText() {
+      document.getElementById('q-kisi').value = '';
+      showToast('Teks kisi-kisi telah dihapus.');
+    }
+
+    function appendKisiTag(tag) {
+      const area = document.getElementById('q-kisi');
+      area.value = area.value.trim() ? area.value.trim() + ', ' + tag : tag;
+      showToast('Topik ditambahkan ke kisi-kisi.');
+    }
+
+    function handleKisiScreenshot(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        document.getElementById('kisi-shot-img').src = e.target.result;
+        document.getElementById('kisi-shot-preview').style.display = 'block';
+        const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/screenshot|img|wa\d+/gi, '').trim();
+        if (cleanName.length > 3) appendKisiTag(cleanName);
+        showToast('Screenshot kisi-kisi siap! Pilih atau ketik kata kunci topiknya.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function fillSampleKisi(subj) {
+      document.getElementById('q-subject').value = subj;
+      const samples = {
+        'IPS': 'interaksi sosial, syarat kontak sosial dan komunikasi, lembaga sosial, kelangkaan dan kebutuhan ekonomi, produksi distribusi konsumsi, permintaan dan penawaran, kerja sama ASEAN',
+        'IPA': 'besaran dan satuan, perubahan fisika dan kimia, sel dan jaringan, sistem pernapasan manusia, fotosintesis, hukum Newton, usaha dan energi',
+        'Matematika': 'bilangan bulat dan pecahan, persamaan linear satu variabel, perbandingan senilai dan berbalik nilai, teorema Pythagoras, luas dan keliling lingkaran, statistika mean median modus',
+        'Bahasa Inggris': 'Simple Present Tense, Descriptive Text, Recount Text, Degree of Comparison, Procedure Text, Expression of Gratitude and Apology',
+        'Informatika (TIK)': 'sistem komputer hardware software, berpikir komputasional dan algoritma, jaringan komputer dan internet, keamanan data digital, pengolahan angka spreadsheet'
+      };
+      document.getElementById('q-kisi').value = samples[subj] || samples['IPS'];
+      showToast('Contoh kisi-kisi ' + subj + ' dimuat.');
+    }
+
+    /* Curated Authentic Subject Bank (strictly filtered by user's kisi-kisi keywords) */
+    const CURATED_BANK = [
+      {
+        subj: 'IPS',
+        tags: ['interaksi sosial', 'kontak sosial', 'komunikasi', 'asosiatif', 'disosiatif'],
+        stem: 'Seorang pelajar berdiskusi melalui panggilan video dengan kelompoknya untuk menyusun laporan proyek. Peristiwa tersebut memenuhi syarat terjadinya interaksi sosial karena terdapat ....',
+        opts: ['kontak sosial sekunder dan komunikasi dua arah', 'imitasi sepihak tanpa umpan balik', 'persaingan terbuka tanpa aturan bersama', 'mobilitas vertikal antarwilayah'],
+        ans: 0,
+        exp: 'Interaksi sosial membutuhkan dua syarat utama: kontak sosial (sekunder via media digital) dan komunikasi yang dipahami kedua pihak.'
+      },
+      {
+        subj: 'IPS',
+        tags: ['lembaga sosial', 'keluarga', 'pendidikan', 'ekonomi', 'agama', 'hukum'],
+        stem: 'Ketika terjadi sengketa batas lahan antarwarga, perangkat desa dan tokoh masyarakat memediasi berlandaskan aturan hukum demi ketertiban umum. Peran tersebut dijalankan oleh ....',
+        opts: ['lembaga politik dan hukum melalui fungsi pengendalian sosial', 'lembaga ekonomi dalam fungsi distribusi barang', 'lembaga keluarga dalam fungsi afeksi', 'lembaga kesenian dalam pelestarian budaya'],
+        ans: 0,
+        exp: 'Lembaga politik dan hukum bertugas menegakkan aturan, menyelesaikan konflik, serta memelihara ketertiban sosial.'
+      },
+      {
+        subj: 'IPS',
+        tags: ['kelangkaan', 'kebutuhan', 'ekonomi', 'skala prioritas', 'biaya peluang'],
+        stem: 'Pada musim kemarau panjang, debit air bersih menurun drastis sementara kebutuhan rumah tangga meningkat. Tindakan ekonomi paling rasional untuk mengatasi kelangkaan tersebut adalah ....',
+        opts: ['menyusun skala prioritas pemakaian air dan mencari sumber cadangan', 'menggunakan air secara bebas agar semua keinginan terpenuhi', 'menimbun air untuk dijual dengan harga sangat tinggi', 'menghentikan seluruh aktivitas rumah tangga tanpa solusi'],
+        ans: 0,
+        exp: 'Kelangkaan terjadi karena alat pemuas terbatas sedangkan kebutuhan tidak terbatas, sehingga diatasi melalui skala prioritas dan efisiensi.'
+      },
+      {
+        subj: 'IPS',
+        tags: ['produksi', 'distribusi', 'konsumsi', 'kegiatan ekonomi'],
+        stem: 'Sebuah koperasi mengolah hasil panen singkong petani menjadi keripik kemasan lalu menyalurkannya ke berbagai minimarket. Rangkaian kegiatan ekonomi tersebut adalah ....',
+        opts: ['produksi (menambah nilai guna) dilanjutkan distribusi (penyaluran)', 'konsumsi akhir dilanjutkan ekstraksi bahan mentah', 'distribusi langsung tanpa peningkatan nilai barang', 'konsumsi produktif oleh seluruh pengurus koperasi'],
+        ans: 0,
+        exp: 'Mengolah bahan baku menjadi barang jadi merupakan kegiatan produksi, sedangkan menyalurkan ke toko ritel merupakan distribusi.'
+      },
+      {
+        subj: 'IPS',
+        tags: ['permintaan', 'penawaran', 'harga', 'pasar', 'keseimbangan'],
+        stem: 'Saat panen raya cabai berlangsung serentak, pasokan cabai di pasar meningkat tajam sementara daya beli konsumen tetap. Berdasarkan hukum penawaran dan permintaan, dampak yang terjadi adalah ....',
+        opts: ['harga cabai cenderung turun karena penawaran melampaui permintaan', 'harga cabai melonjak tajam karena pembeli berkurang', 'penawaran cabai berhenti total di semua pasar', 'permintaan cabai hilang meski harga diturunkan'],
+        ans: 0,
+        exp: 'Jika penawaran meningkat melebihi permintaan (ceteris paribus), harga keseimbangan pasar akan turun.'
+      },
+      {
+        subj: 'IPS',
+        tags: ['asean', 'kerja sama', 'asia tenggara', 'deklarasi bangkok', 'perdagangan'],
+        stem: 'Negara-negara anggota ASEAN menyepakati pembebasan tarif bea masuk komoditas tertentu serta program pertukaran pelajar. Tujuan utama kerja sama tersebut adalah ....',
+        opts: ['mempercepat pertumbuhan ekonomi kawasan dan meningkatkan kualitas SDM', 'menutup arus perdagangan antarpulau di Asia Tenggara', 'menghapus kedaulatan hukum setiap negara anggota', 'mengurangi pertukaran teknologi dan pendidikan regional'],
+        ans: 0,
+        exp: 'Kerja sama ekonomi (AFTA) dan pendidikan ASEAN mendorong perdagangan regional serta penguatan SDM.'
+      },
+      {
+        subj: 'IPA',
+        tags: ['fotosintesis', 'tumbuhan', 'klorofil', 'daun', 'biologi'],
+        stem: 'Jaringan palisade pada daun tumbuhan hijau memiliki banyak kloroplas. Fungsi utama struktur tersebut bagi tumbuhan adalah ....',
+        opts: ['menangkap cahaya matahari untuk melangsungkan proses fotosintesis', 'menyerap air dan garam mineral dari dalam tanah', 'mengedarkan hasil fotosintesis menuju ujung akar', 'mengurangi penguapan air pada batang berkayu'],
+        ans: 0,
+        exp: 'Jaringan tiang (palisade) kaya kloroplas sebagai tempat utama berlangsungnya fotosintesis.'
+      },
+      {
+        subj: 'IPA',
+        tags: ['hukum newton', 'gaya', 'gerak', 'fisika', 'percepatan'],
+        stem: 'Sebuah balok bermassa 5 kg didorong di atas lantai licin dengan gaya total 25 N. Berdasarkan Hukum II Newton, percepatan yang dialami balok adalah ....',
+        opts: ['5 m/s² searah gaya dorong', '125 m/s² berlawanan arah gaya', '0,2 m/s² dengan kecepatan tetap', '20 m/s² tanpa perubahan kecepatan'],
+        ans: 0,
+        exp: 'Hukum II Newton: a = F / m = 25 N / 5 kg = 5 m/s².'
+      },
+      {
+        subj: 'IPA',
+        tags: ['perubahan fisika', 'perubahan kimia', 'zat', 'kimia'],
+        stem: 'Peristiwa berikut yang termasuk perubahan kimia karena menghasilkan zat baru adalah ....',
+        opts: ['besi yang berkarat setelah terkena udara lembap dan air', 'es batu yang mencair saat diletakkan di suhu ruang', 'air yang mendidih dan berubah menjadi uap air', 'gula pasir yang dilarutkan ke dalam segelas air hangat'],
+        ans: 0,
+        exp: 'Perkaratan besi membentuk senyawa baru (oksida besi), sedangkan mencair, menguap, dan melarut hanya mengubah wujud.'
+      },
+      {
+        subj: 'Matematika',
+        tags: ['persamaan linear', 'aljabar', 'variabel', 'bilangan'],
+        stem: 'Diketahui persamaan linear satu variabel 4x - 5 = 23. Nilai dari 3x + 2 adalah ....',
+        opts: ['23', '21', '19', '26'],
+        ans: 0,
+        exp: '4x = 23 + 5 = 28 → x = 7. Maka 3x + 2 = 3(7) + 2 = 23.'
+      },
+      {
+        subj: 'Matematika',
+        tags: ['pythagoras', 'segitiga', 'lingkaran', 'luas', 'keliling'],
+        stem: 'Sebuah segitiga siku-siku memiliki sisi siku-siku 6 cm dan 8 cm. Panjang sisi miring (hipotenusa) segitiga tersebut adalah ....',
+        opts: ['10 cm', '14 cm', '12 cm', '9 cm'],
+        ans: 0,
+        exp: 'c = √(6² + 8²) = √(36 + 64) = √100 = 10 cm.'
+      },
+      {
+        subj: 'Bahasa Inggris',
+        tags: ['simple present', 'tense', 'grammar', 'verb'],
+        stem: 'Complete the sentence: "Every morning, Dinda and her brother ____ to school by bicycle."',
+        opts: ['go', 'goes', 'went', 'going'],
+        ans: 0,
+        exp: 'The plural subject "Dinda and her brother" in Simple Present Tense uses base verb "go".'
+      },
+      {
+        subj: 'Bahasa Indonesia',
+        tags: ['kalimat efektif', 'eyd', 'paragraf', 'ide pokok'],
+        stem: 'Perbaikan kalimat "Para siswa-siswa diharapkan agar supaya datang tepat waktu" agar efektif sesuai kaidah EYD adalah ....',
+        opts: ['Para siswa diharapkan datang tepat waktu.', 'Para siswa-siswa diharapkan datang tepat waktu.', 'Semua para siswa diharapkan supaya datang tepat waktu.', 'Siswa-siswa diharapkan agar supaya datang tepat waktu.'],
+        ans: 0,
+        exp: 'Kata "para" sudah bermakna jamak sehingga tidak perlu diikuti bentuk ulang "siswa-siswa".'
+      },
+      {
+        subj: 'Pendidikan Pancasila',
+        tags: ['pancasila', 'musyawarah', 'uud', 'hak', 'kewajiban', 'norma'],
+        stem: 'Mengutamakan musyawarah untuk mencapai mufakat dalam rapat kelas merupakan pengamalan Pancasila sila ke- ....',
+        opts: ['4 (Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan)', '1 (Ketuhanan Yang Maha Esa)', '2 (Kemanusiaan yang adil dan beradab)', '5 (Keadilan sosial bagi seluruh rakyat Indonesia)'],
+        ans: 0,
+        exp: 'Musyawarah mufakat merupakan nilai utama sila keempat Pancasila.'
+      },
+      {
+        subj: 'Informatika (TIK)',
+        tags: ['keamanan', 'phishing', 'algoritma', 'hardware', 'software', 'jaringan'],
+        stem: 'Upaya penipuan digital dengan mengirimkan tautan tiruan menyerupai situs resmi untuk mencuri kata sandi pengguna disebut ....',
+        opts: ['phishing', 'compiling', 'rendering', 'defragmentation'],
+        ans: 0,
+        exp: 'Phishing adalah teknik rekayasa sosial untuk mencuri kredensial akun melalui tautan atau situs palsu.'
+      },
+      {
+        subj: 'Bahasa Sunda',
+        tags: ['undak usuk', 'basa lemes', 'paribasa', 'sunda'],
+        stem: 'Kecap lemes pikeun batur (saluhureun) tina kecap "dahar" dina undak usuk basa Sunda nyaéta ....',
+        opts: ['tuang', 'neda', 'nyatu', 'ngaleueut'],
+        ans: 0,
+        exp: 'Pikeun saluhureun/batur maké kecap "tuang", ari pikeun sorangan maké "neda".'
+      },
+      {
+        subj: 'PJOK',
+        tags: ['pemanasan', 'kebugaran', 'sepak bola', 'bola voli', 'basket'],
+        stem: 'Tujuan utama melakukan pemanasan dan peregangan dinamis sebelum olahraga inti adalah ....',
+        opts: ['meningkatkan suhu otot, melancarkan peredaran darah, dan mencegah cedera', 'menurunkan denyut jantung ke titik terendah', 'menghentikan kelenturan sendi tubuh', 'menggantikan cairan tubuh yang hilang'],
+        ans: 0,
+        exp: 'Pemanasan menyiapkan otot dan sendi agar siap melakukan aktivitas fisik dan meminimalkan cedera.'
+      }
+    ];
+
+    function parseKisiTopics(raw) {
+      return raw
+        .split(/[\n,;•\-–]+/)
+        .map((s) => s.replace(/^\d+[\.\)]\s*/, '').trim())
+        .filter((s) => s.length >= 2);
+    }
+
+    function generateQuestionAt(index, cfg) {
+      const { examType, level, grade, difficulty, subject, topics, includeUraian } = cfg;
+      const isEssay = includeUraian && (index % 5 === 4);
+      const topic = topics.length > 0 ? topics[index % topics.length] : (subject + ' ' + grade);
+
+      // Strict topic-locked curated match
+      const matchedCurated = CURATED_BANK.filter((item) => {
+        if (item.subj !== subject) return false;
+        if (topics.length === 0) return true;
+        const lowTopic = topic.toLowerCase();
+        return item.tags.some((t) => lowTopic.includes(t) || t.includes(lowTopic));
+      });
+
+      if (!isEssay && matchedCurated.length > 0 && index < matchedCurated.length * 2) {
+        const picked = matchedCurated[index % matchedCurated.length];
+        const prefix = index >= matchedCurated.length ? '[' + examType + ' • Analisis Lanjutan] ' : '';
+        return {
+          num: index + 1,
+          type: 'pg',
+          stem: prefix + picked.stem,
+          opts: picked.opts,
+          ans: picked.ans,
+          exp: picked.exp
+        };
+      }
+
+      // Subject-authentic analytical question locked strictly to `topic` (kisi-kisi text itself is never printed as a list)
+      const correctPos = (index * 7 + topic.length) % 4;
+
+      if (subject === 'Matematika') {
+        const a = (index % 9) + 3;
+        const b = (index % 7) + 4;
+        const x = (index % 11) + 2;
+        const rhs = a * x + b;
+        const mult = (index % 4) + 2;
+        const ansVal = mult * x + 1;
+        const wrongs = [ansVal + a, Math.max(1, ansVal - b), ansVal + mult + 3];
+        const opts = [];
+        let w = 0;
+        for (let i = 0; i < 4; i++) opts.push(i === correctPos ? String(ansVal) : String(wrongs[w++]));
+        return {
+          num: index + 1,
+          type: isEssay ? 'uraian' : 'pg',
+          stem: 'Pada soal ' + examType + ' (' + grade + ', tingkat ' + difficulty + ') materi ' + topic + ', diketahui persamaan ' + a + 'x + ' + b + ' = ' + rhs + '. Tentukan nilai dari ' + mult + 'x + 1!',
+          opts,
+          ans: correctPos,
+          exp: a + 'x = ' + (rhs - b) + ' → x = ' + x + '. Maka ' + mult + '(' + x + ') + 1 = ' + ansVal + '.'
+        };
+      }
+
+      if (subject === 'Bahasa Inggris') {
+        const right = 'Applying the grammatical structure and contextual meaning of ' + topic + ' accurately';
+        const wrongs = [
+          'Ignoring subject-verb agreement and time markers in ' + topic,
+          'Using random unrelated tenses without sentence coherence in ' + topic,
+          'Omitting essential connectors required by ' + topic
+        ];
+        const opts = [];
+        let w = 0;
+        for (let i = 0; i < 4; i++) opts.push(i === correctPos ? right : wrongs[w++]);
+        return {
+          num: index + 1,
+          type: isEssay ? 'uraian' : 'pg',
+          stem: 'In this ' + examType + ' (' + grade + ' - ' + difficulty + ') question, which practice best demonstrates mastery of "' + topic + '"?',
+          opts,
+          ans: correctPos,
+          exp: 'Mastering "' + topic + '" requires consistent grammar structure, proper tense markers, and clear context.'
+        };
+      }
+
+      const frames = [
+        {
+          stem: 'Dalam evaluasi ' + examType + ' (' + grade + ', level ' + difficulty + '), perhatikan studi kasus terkait ' + topic + '. Analisis yang paling tepat mengenai prinsip dan dampak ' + topic + ' adalah ....',
+          right: topic + ' bekerja melalui hubungan sebab-akibat yang terukur dan sesuai kaidah ' + subject,
+          wrongs: [
+            topic + ' tidak memiliki keterkaitan dengan data maupun fenomena nyata',
+            topic + ' hanya berlaku apabila seluruh aturan dasar diabaikan',
+            topic + ' bertentangan dengan prinsip utama dalam ' + subject
+          ],
+          exp: 'Konsep ' + topic + ' dalam ' + subject + ' (' + grade + ') menjelaskan keterkaitan sebab-akibat dan penerapan nyata secara sistematis.'
+        },
+        {
+          stem: '[Prediksi ' + examType + '] Ketika terjadi perubahan kondisi pada sistem yang berkaitan dengan ' + topic + ', langkah evaluasi paling tepat untuk menjaga efektivitasnya adalah ....',
+          right: 'mengidentifikasi faktor utama yang memengaruhi ' + topic + ' lalu menyesuaikan tindakan berdasarkan bukti',
+          wrongs: [
+            'mengambil keputusan tanpa memeriksa data terkait ' + topic,
+            'menghapus tahapan analisis dasar dalam konsep ' + topic,
+            'mengganti prinsip ' + topic + ' dengan asumsi tanpa dasar'
+          ],
+          exp: 'Identifikasi faktor utama berbasis bukti merupakan kunci penyelesaian studi kasus pada topik ' + topic + '.'
+        },
+        {
+          stem: 'Manakah pernyataan yang menunjukkan ciri utama sekaligus manfaat penerapan ' + topic + ' dalam pembelajaran ' + subject + ' (' + grade + ')?',
+          right: 'Memiliki indikator terukur dan dapat diterapkan untuk memecahkan persoalan terkait ' + topic,
+          wrongs: [
+            'Bersifat acak tanpa kaidah sehingga tidak dapat diuji kebenarannya',
+            'Hanya berupa hafalan tanpa manfaat dalam pemecahan masalah',
+            'Tidak dapat dihubungkan dengan fenomena kehidupan sehari-hari'
+          ],
+          exp: 'Ciri utama ' + topic + ' adalah sistematis, memiliki indikator jelas, dan aplikatif.'
+        }
+      ];
+
+      const f = frames[index % frames.length];
+      const opts = [];
+      let w = 0;
+      for (let i = 0; i < 4; i++) opts.push(i === correctPos ? f.right : f.wrongs[w++]);
+
+      return {
+        num: index + 1,
+        type: isEssay ? 'uraian' : 'pg',
+        stem: f.stem,
+        opts,
+        ans: correctPos,
+        exp: f.exp
+      };
+    }
+
+    function generateExamSession() {
+      const rawCount = Number(document.getElementById('q-count').value || 50);
+      const total = Math.min(10000000000, Math.max(1, Math.floor(rawCount)));
+      const minutes = Math.max(1, Number(document.getElementById('q-minutes').value || 45));
+      const topics = parseKisiTopics(document.getElementById('q-kisi').value || '');
+
+      const cfg = {
+        examType: document.getElementById('q-exam-type').value,
+        level: document.getElementById('q-level').value,
+        grade: document.getElementById('q-grade').value,
+        difficulty: document.getElementById('q-difficulty').value,
+        subject: document.getElementById('q-subject').value,
+        includeUraian: document.getElementById('q-uraian').value === 'yes',
+        topics
+      };
+
+      State.exam = {
+        cfg,
+        total,
+        pageSize: 25,
+        page: 0,
+        answers: {},
+        cache: {},
+        submitted: false,
+        secondsLeft: minutes * 60
+      };
+
+      document.getElementById('exam-workspace').style.display = 'block';
+      document.getElementById('exam-result-box').style.display = 'none';
+      document.getElementById('btn-submit-exam').disabled = false;
+      document.getElementById('exam-title').textContent = cfg.examType + ' — ' + cfg.subject + ' (' + cfg.grade + ' • ' + cfg.difficulty + ')';
+      document.getElementById('exam-subtitle').textContent = 'Total ' + total.toLocaleString('id-ID') + ' soal • Kerjakan dulu, kunci jawaban tampil setelah Submit';
+
+      startExamTimer();
+      renderExamPage();
+      document.getElementById('exam-workspace').scrollIntoView({ behavior: 'smooth' });
+      showToast('Paket ' + total.toLocaleString('id-ID') + ' soal siap dikerjakan!');
+    }
+
+    function startExamTimer() {
+      if (State.timerInterval) clearInterval(State.timerInterval);
+      updateTimerUi();
+      State.timerInterval = setInterval(() => {
+        if (!State.exam || State.exam.submitted) {
+          clearInterval(State.timerInterval);
+          return;
+        }
+        State.exam.secondsLeft -= 1;
+        updateTimerUi();
+        if (State.exam.secondsLeft <= 0) {
+          clearInterval(State.timerInterval);
+          showToast('Waktu habis! Jawaban otomatis disubmit.');
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUi() {
+      if (!State.exam) return;
+      const s = Math.max(0, State.exam.secondsLeft);
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      document.getElementById('exam-timer-badge').textContent = '⏱️ ' + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    }
+
+    function getExamQuestion(idx) {
+      if (!State.exam.cache[idx]) {
+        State.exam.cache[idx] = generateQuestionAt(idx, State.exam.cfg);
+      }
+      return State.exam.cache[idx];
+    }
+
+    function renderExamPage() {
+      const ex = State.exam;
+      if (!ex) return;
+      const start = ex.page * ex.pageSize;
+      const end = Math.min(ex.total, start + ex.pageSize);
+      const container = document.getElementById('exam-questions-container');
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = '';
+
+      for (let i = start; i < end; i++) {
+        const q = getExamQuestion(i);
+        const userAns = ex.answers[i];
+        html += '<div class="q-card">';
+        html += '<div class="flex-between" style="margin-bottom:0.45rem"><span class="badge">Soal #' + q.num.toLocaleString('id-ID') + ' (' + (q.type === 'uraian' ? 'Uraian' : 'Pilihan Ganda') + ')</span></div>';
+        html += '<div style="font-weight:600;margin-bottom:0.55rem">' + escapeHtml(q.stem) + '</div>';
+
+        if (q.type === 'pg') {
+          q.opts.forEach((opt, optIdx) => {
+            let cls = 'opt-btn';
+            if (ex.submitted) {
+              if (optIdx === q.ans) cls += ' correct';
+              else if (userAns === optIdx) cls += ' wrong';
+            } else if (userAns === optIdx) {
+              cls += ' selected';
+            }
+            html += '<button type="button" class="' + cls + '" ' + (ex.submitted ? 'disabled' : 'onclick="selectPgOption(' + i + ',' + optIdx + ')"') + '>';
+            html += '<strong>' + letters[optIdx] + '.</strong> <span>' + escapeHtml(opt) + '</span></button>';
+          });
+        } else {
+          const val = typeof userAns === 'string' ? userAns : '';
+          html += '<textarea rows="3" ' + (ex.submitted ? 'disabled' : 'oninput="saveEssayAnswer(' + i + ', this.value)"') + ' placeholder="Tulis jawaban uraian kamu di sini...">' + escapeHtml(val) + '</textarea>';
+        }
+
+        if (ex.submitted) {
+          html += '<div style="margin-top:0.65rem;padding:0.65rem;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);font-size:0.84rem">';
+          if (q.type === 'pg') {
+            html += '<strong>Kunci Jawaban: ' + letters[q.ans] + '</strong> — ';
+          } else {
+            html += '<strong>Pedoman Jawaban Uraian:</strong> ';
+          }
+          html += escapeHtml(q.exp) + '</div>';
+        }
+        html += '</div>';
+      }
+
+      container.innerHTML = html;
+      const answeredCount = Object.keys(ex.answers).length;
+      document.getElementById('exam-progress-badge').textContent = 'Terjawab: ' + answeredCount.toLocaleString('id-ID') + ' / ' + ex.total.toLocaleString('id-ID');
+
+      const totalPages = Math.ceil(ex.total / ex.pageSize);
+      const pagBox = document.getElementById('exam-pagination');
+      if (totalPages > 1) {
+        pagBox.style.display = 'flex';
+        document.getElementById('exam-page-info').textContent = 'Halaman ' + (ex.page + 1).toLocaleString('id-ID') + ' dari ' + totalPages.toLocaleString('id-ID') + ' (No. ' + (start + 1).toLocaleString('id-ID') + '–' + end.toLocaleString('id-ID') + ')';
+      } else {
+        pagBox.style.display = 'none';
+      }
+    }
+
+    function selectPgOption(qIdx, optIdx) {
+      if (!State.exam || State.exam.submitted) return;
+      State.exam.answers[qIdx] = optIdx;
+      renderExamPage();
+    }
+
+    function saveEssayAnswer(qIdx, text) {
+      if (!State.exam || State.exam.submitted) return;
+      if (text.trim()) State.exam.answers[qIdx] = text;
+      else delete State.exam.answers[qIdx];
+      document.getElementById('exam-progress-badge').textContent = 'Terjawab: ' + Object.keys(State.exam.answers).length.toLocaleString('id-ID') + ' / ' + State.exam.total.toLocaleString('id-ID');
+    }
+
+    function changeExamPage(delta) {
+      if (!State.exam) return;
+      const totalPages = Math.ceil(State.exam.total / State.exam.pageSize);
+      const next = State.exam.page + delta;
+      if (next >= 0 && next < totalPages) {
+        State.exam.page = next;
+        renderExamPage();
+        document.getElementById('exam-workspace').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function jumpToQuestionNumber() {
+      if (!State.exam) return;
+      const num = Number(document.getElementById('jump-q-input').value || 1);
+      const clamped = Math.min(State.exam.total, Math.max(1, Math.floor(num)));
+      State.exam.page = Math.floor((clamped - 1) / State.exam.pageSize);
+      renderExamPage();
+    }
+
+    function submitExam() {
+      const ex = State.exam;
+      if (!ex || ex.submitted) return;
+      ex.submitted = true;
+      if (State.timerInterval) clearInterval(State.timerInterval);
+      document.getElementById('btn-submit-exam').disabled = true;
+
+      let correct = 0;
+      const evalLimit = Math.min(ex.total, 2500);
+      for (let i = 0; i < evalLimit; i++) {
+        const q = getExamQuestion(i);
+        const ans = ex.answers[i];
+        if (q.type === 'pg' && ans === q.ans) correct++;
+        else if (q.type === 'uraian' && typeof ans === 'string' && ans.trim().length >= 8) correct++;
+      }
+      const score = Math.round((correct / evalLimit) * 100);
+
+      State.grades.unshift({
+        id: 'gr_' + Date.now(),
+        date: new Date().toLocaleString('id-ID'),
+        examType: ex.cfg.examType,
+        subject: ex.cfg.subject,
+        gradeLevel: ex.cfg.grade,
+        difficulty: ex.cfg.difficulty,
+        totalQuestions: ex.total,
+        evaluatedCount: evalLimit,
+        correctCount: correct,
+        score: score
+      });
+      State.grades = State.grades.slice(0, 100);
+      safeSet(STORAGE_KEYS.GRADES, State.grades);
+      broadcastSync('GRADES_SYNC', { score });
+      logRealtimeActivity('Submit ' + ex.cfg.examType + ' (' + ex.cfg.subject + ') • Nilai: ' + score);
+
+      const resBox = document.getElementById('exam-result-box');
+      resBox.style.display = 'block';
+      resBox.innerHTML = `
+        <div class="flex-between">
+          <div>
+            <h3 style="font-size:1.2rem;font-weight:900;color:#10b981">🎉 Hasil ${escapeHtml(ex.cfg.examType)} — Skor: ${score} / 100</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted)">Benar ${correct.toLocaleString('id-ID')} dari ${evalLimit.toLocaleString('id-ID')} soal yang dinilai. Nilai tersimpan otomatis di tab <b>Nilai &amp; Pengguna</b>.</p>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-sm" onclick="switchTab('nilai')">📊 Lihat Rekap Nilai</button>
+            <button class="btn btn-primary" onclick="generateExamSession()">🔄 Ulangi / Buat Paket Baru</button>
+          </div>
+        </div>
+      `;
+      renderExamPage();
+      renderGradesAndUsersPanel();
+      resBox.scrollIntoView({ behavior: 'smooth' });
+      showToast('Jawaban disubmit! Nilai ' + score + ' tersimpan.');
+    }
+
+    function renderGradesAndUsersPanel() {
+      const latestEl = document.getElementById('val-latest-score');
+      const avgEl = document.getElementById('val-avg-score');
+      const maxEl = document.getElementById('val-max-score');
+      const totalAttEl = document.getElementById('val-total-attempts');
+      const listEl = document.getElementById('grade-history-list');
+
+      if (latestEl && avgEl && maxEl && totalAttEl && listEl) {
+        totalAttEl.textContent = String(State.grades.length);
+        if (State.grades.length === 0) {
+          latestEl.textContent = '-';
+          avgEl.textContent = '0';
+          maxEl.textContent = '0';
+          listEl.innerHTML = '<div style="font-size:0.84rem;color:var(--text-muted)">Belum ada nilai ulangan yang disubmit. Kerjakan soal di tab <b>Generator Soal</b> lalu tekan <b>Submit</b>.</div>';
+        } else {
+          const scores = State.grades.map((g) => g.score);
+          const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+          const max = Math.max(...scores);
+          latestEl.textContent = State.grades[0].score + '/100';
+          avgEl.textContent = avg + '/100';
+          maxEl.textContent = max + '/100';
+          listEl.innerHTML = State.grades.map((g) => `
+            <div class="flex-between" style="padding:0.7rem 0.85rem;border-radius:12px;border:1px solid var(--border-color);background:rgba(15,23,42,0.35)">
+              <div>
+                <div style="font-weight:700;font-size:0.9rem">${escapeHtml(g.subject)} — ${escapeHtml(g.examType)} (${escapeHtml(g.gradeLevel)})</div>
+                <div style="font-size:0.76rem;color:var(--text-muted)">${escapeHtml(g.date)} • Benar ${g.correctCount}/${g.evaluatedCount} (Paket ${Number(g.totalQuestions).toLocaleString('id-ID')} soal • ${escapeHtml(g.difficulty)})</div>
+              </div>
+              <span class="badge" style="font-size:0.9rem;padding:0.35rem 0.8rem">Nilai: ${g.score}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      const sessEl = document.getElementById('val-device-sessions');
+      const aiMsgEl = document.getElementById('val-ai-messages');
+      const rtTabsEl = document.getElementById('val-realtime-tabs');
+      const noteEl = document.getElementById('usage-detail-note');
+
+      const totalAiMsgs = State.chats.reduce((sum, c) => sum + (c.messages ? c.messages.length : 0), 0);
+      const realTabs = Math.max(1, Object.keys(State.activeTabs).length);
+      if (rtTabsEl) rtTabsEl.textContent = getRealtimeActiveCount().toLocaleString('id-ID');
+      if (sessEl) sessEl.textContent = String(State.usage.sessions || 1);
+      if (aiMsgEl) aiMsgEl.textContent = String(totalAiMsgs);
+      if (noteEl) {
+        noteEl.innerHTML = '<b>Telemetry Real-Time Perangkat Ini:</b> <b>' + realTabs + ' tab browser</b> aktif saat ini (ID Tab: <code>' + escapeHtml(State.tabId) + '</code>) • Total <b>' + (State.usage.sessions || 1) + 'x</b> sesi dibuka • <b>' + State.grades.length + '</b> riwayat nilai • Pertama dipakai: ' + escapeHtml(State.usage.firstSeen || '-') + '.<br/><b>Mode Simulasi:</b> ' + (State.simEnabled ? 'Aktif (menambahkan simulasi trafik lokal ke penghitung)' : 'Nonaktif — angka yang tampil 100% tab/sesi nyata di perangkat ini') + '.';
+      }
+    }
+
+    function clearGradeHistory() {
+      State.grades = [];
+      safeSet(STORAGE_KEYS.GRADES, []);
+      broadcastSync('GRADES_SYNC', {});
+      renderGradesAndUsersPanel();
+      showToast('Riwayat nilai dihapus.');
+    }
+
+    /* =====================================================================
+       3. ZANN AI CHAT ENGINE (INGAT AI, PELAJARAN, GAME/PRO PLAYER, PROMPT)
+    ====================================================================== */
+    function saveGeminiKey(val) {
+      State.prefs.geminiKey = (val || '').trim();
+      safeSet(STORAGE_KEYS.PREFS, State.prefs);
+      const badge = document.getElementById('ai-engine-badge');
+      if (badge) badge.textContent = State.prefs.geminiKey ? 'Gemini API + Lokal' : 'Engine Lokal Aktif';
+      showToast(State.prefs.geminiKey ? 'Gemini API Key disimpan di perangkat.' : 'Menggunakan Zann AI Engine Lokal.');
+    }
+
+    function checkWebGpuWasm() {
+      const hasWasm = typeof WebAssembly === 'object';
+      const hasGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
+      const msg = 'Diagnostik Runtime Lokal Browser:\n• WebAssembly (WASM): ' + (hasWasm ? 'Tersedia ✅' : 'Tidak Tersedia ❌') + '\n• WebGPU: ' + (hasGpu ? 'Didukung Perangkat ✅' : 'Tidak Didukung Browser Ini ⚠️') + '\n• Zann AI Engine Lokal & Ingat AI: Berjalan langsung di browser tanpa server eksternal.';
+      showToast('WASM: ' + (hasWasm ? 'OK' : 'No') + ' | WebGPU: ' + (hasGpu ? 'OK' : 'No'));
+      appendChatMessage('ai', msg);
+    }
+
+    function renderAiMemory() {
+      const box = document.getElementById('ai-memory-list');
+      if (!box) return;
+      if (!State.memory.length) {
+        box.innerHTML = 'Belum ada catatan tersimpan. Ketik <i>"ingat nama saya ..."</i> di chat!';
+        return;
+      }
+      box.innerHTML = State.memory.map((m, idx) => '<span class="badge">🧠 ' + escapeHtml(m) + ' <b style="cursor:pointer;margin-left:4px" onclick="removeAiMemory(' + idx + ')">×</b></span>').join(' ');
+    }
+
+    function removeAiMemory(idx) {
+      State.memory.splice(idx, 1);
+      safeSet(STORAGE_KEYS.MEMORY, State.memory);
+      renderAiMemory();
+      broadcastSync('CHAT_SYNC', {});
+    }
+
+    function clearAiMemory() {
+      State.memory = [];
+      safeSet(STORAGE_KEYS.MEMORY, []);
+      renderAiMemory();
+      broadcastSync('CHAT_SYNC', {});
+      showToast('Memori Ingat AI dibersihkan.');
+    }
+
+    function captureMemoryFromText(text) {
+      const patterns = [
+        /(?:ingat|catat|simpan)\s+(?:bahwa\s+)?(.+)/i,
+        /nama\s+(?:saya|aku|gue|gw)\s+(?:adalah\s+)?([a-zA-Z0-9 _-]{2,30})/i,
+        /(?:saya|aku)\s+kelas\s+([0-9]{1,2}\s*(?:sd|smp|sma|smk)?)/i
+      ];
+      for (const rx of patterns) {
+        const m = text.match(rx);
+        if (m && m[1]) {
+          const item = m[0].trim().slice(0, 80);
+          if (!State.memory.includes(item)) {
+            State.memory.unshift(item);
+            State.memory = State.memory.slice(0, 15);
+            safeSet(STORAGE_KEYS.MEMORY, State.memory);
+            renderAiMemory();
+          }
+          return item;
+        }
+      }
+      return null;
+    }
+
+    function createNewChat() {
+      const id = 'chat_' + Date.now();
+      State.chats.unshift({
+        id,
+        title: 'Percakapan Baru',
+        messages: [
+          {
+            id: 'm_' + Date.now(),
+            role: 'ai',
+            text: 'Halo! Saya **Zann AI** (dengan **Ingat AI**). Tanya apa saja seputar pelajaran sekolah (IPA, Matematika, IPS, B. Indonesia, B. Inggris, PPKn, TIK, B. Sunda, PJOK, PAI, Seni Budaya), sejarah game & pro player (**Mobile Legends**, **Roblox**, **Free Fire**, **PUBG**, **Valorant**, **Minecraft**, **Genshin Impact**), hitungan, kode, atau minta buatkan prompt!'
+          }
+        ]
+      });
+      State.activeChatId = id;
+      safeSet(STORAGE_KEYS.CHATS, State.chats);
+      renderChatHistory();
+      renderActiveChat();
+      broadcastSync('CHAT_SYNC', {});
+    }
+
+    function getActiveChat() {
+      let c = State.chats.find((x) => x.id === State.activeChatId);
+      if (!c && State.chats.length) {
+        c = State.chats[0];
+        State.activeChatId = c.id;
+      }
+      return c;
+    }
+
+    function renderChatHistory() {
+      const list = document.getElementById('chat-history-list');
+      const badge = document.getElementById('chat-count-badge');
+      if (badge) badge.textContent = String(State.chats.length);
+      if (!list) return;
+      list.innerHTML = State.chats.map((c) => `
+        <div class="flex-between" style="padding:0.5rem 0.65rem;border-radius:10px;border:1px solid ${c.id === State.activeChatId ? '#6366f1' : 'var(--border-color)'};background:${c.id === State.activeChatId ? 'rgba(99,102,241,0.2)' : 'transparent'};cursor:pointer" onclick="selectChat('${c.id}')">
+          <div style="overflow:hidden">
+            <div style="font-size:0.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(c.title)}</div>
+            <div style="font-size:0.7rem;color:var(--text-muted)">${c.messages.length} pesan</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deleteChat('${c.id}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function selectChat(id) {
+      State.activeChatId = id;
+      renderChatHistory();
+      renderActiveChat();
+    }
+
+    function deleteChat(id) {
+      State.chats = State.chats.filter((c) => c.id !== id);
+      if (!State.chats.length) createNewChat();
+      else {
+        State.activeChatId = State.chats[0].id;
+        safeSet(STORAGE_KEYS.CHATS, State.chats);
+        renderChatHistory();
+        renderActiveChat();
+        broadcastSync('CHAT_SYNC', {});
+      }
+    }
+
+    function renameActiveChat() {
+      const c = getActiveChat();
+      if (!c) return;
+      const box = document.getElementById('active-chat-title');
+      if (!box) return;
+      const next = (document.getElementById('ai-user-input').value.trim() || c.title + ' (Disimpan)');
+      c.title = next.slice(0, 42);
+      safeSet(STORAGE_KEYS.CHATS, State.chats);
+      renderChatHistory();
+      renderActiveChat();
+      broadcastSync('CHAT_SYNC', {});
+      showToast('Judul chat diubah menjadi: ' + c.title);
+    }
+
+    function formatMarkdownAi(raw) {
+      let safe = escapeHtml(raw || '');
+      safe = safe.replace(/```(\w*)\n([\s\S]*?)```/g, function (_, lang, code) {
+        return '<div class="code-wrap"><div class="code-head"><span>' + (lang || 'code') + '</span><button class="btn btn-sm" onclick="copyTextSafe(this.parentElement.nextElementSibling.textContent)">📋 Copy</button></div><pre>' + code + '</pre></div>';
+      });
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/`([^`]+)`/g, '<code style="background:rgba(99,102,241,0.2);padding:1px 5px;border-radius:4px">$1</code>');
+      safe = safe.replace(/\n/g, '<br/>');
+      return safe;
+    }
+
+    function renderActiveChat() {
+      const c = getActiveChat();
+      const box = document.getElementById('chat-messages-box');
+      const titleEl = document.getElementById('active-chat-title');
+      if (!c || !box) return;
+      if (titleEl) titleEl.textContent = c.title;
+
+      box.innerHTML = c.messages.map((m, idx) => `
+        <div class="msg-bubble ${m.role === 'user' ? 'msg-user' : 'msg-ai'}">
+          <div>${formatMarkdownAi(m.text)}</div>
+          <div class="flex-row" style="margin-top:0.45rem;opacity:0.85">
+            <button class="btn btn-sm" style="padding:0.2rem 0.5rem;font-size:0.7rem" onclick="copyTextSafe(State.chats.find(x=>x.id===State.activeChatId).messages[${idx}].text)">📋 Copy</button>
+            ${m.role === 'user' ? '<button class="btn btn-sm" style="padding:0.2rem 0.5rem;font-size:0.7rem" onclick="editUserMessage(' + idx + ')">✏️ Edit</button>' : ''}
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function editUserMessage(idx) {
+      const c = getActiveChat();
+      if (!c || !c.messages[idx]) return;
+      document.getElementById('ai-user-input').value = c.messages[idx].text;
+      c.messages = c.messages.slice(0, idx);
+      safeSet(STORAGE_KEYS.CHATS, State.chats);
+      renderActiveChat();
+      showToast('Pesan dimuat ke kotak ketik untuk diedit.');
+    }
+
+    function stopAiTyping() {
+      if (State.aiTypingTimer) {
+        clearInterval(State.aiTypingTimer);
+        State.aiTypingTimer = null;
+      }
+      const btn = document.getElementById('btn-stop-ai');
+      if (btn) btn.style.display = 'none';
+    }
+
+    function appendChatMessage(role, text) {
+      const c = getActiveChat();
+      if (!c) return;
+      c.messages.push({ id: 'm_' + Date.now() + Math.random(), role, text });
+      safeSet(STORAGE_KEYS.CHATS, State.chats);
+      renderChatHistory();
+      renderActiveChat();
+      broadcastSync('CHAT_SYNC', {});
+    }
+
+    function solveMathExpression(raw) {
+      const cleaned = raw.replace(/^(?:hitung|berapa|hasil|kalkulasi|solve)\s+/i, '').replace(/x/gi, '*').replace(/:/g, '/').replace(/,/g, '.').trim();
+      if (!/^[0-9+\-*/().\s%^]+$/.test(cleaned) || !/[0-9]/.test(cleaned)) return null;
+      try {
+        const jsExpr = cleaned.replace(/\^/g, '**');
+        const val = Function('"use strict"; return (' + jsExpr + ')')();
+        if (typeof val === 'number' && Number.isFinite(val)) {
+          return '**Hasil Perhitungan:**\n`' + cleaned + ' = ' + Number(val.toFixed(8)) + '`';
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function generateLocalZannAiReply(query) {
+      const q = query.trim();
+      const low = q.toLowerCase();
+
+      const savedMem = captureMemoryFromText(q);
+      if (savedMem && /^(?:ingat|catat|simpan)\b/i.test(low)) {
+        return 'Siap! Saya sudah menyimpan ke **Ingat AI**: `' + savedMem + '`.\nSaya akan mengingatnya untuk percakapan berikutnya.';
+      }
+
+      if (/apa yang kamu ingat|memori|ingatan/i.test(low)) {
+        return State.memory.length
+          ? '**Catatan Ingat AI yang tersimpan:**\n• ' + State.memory.join('\n• ')
+          : 'Belum ada catatan di **Ingat AI**. Kamu bisa mengetik: `ingat nama saya ...` atau `saya kelas 8 SMP`.';
+      }
+
+      const mathAns = solveMathExpression(q);
+      if (mathAns) return mathAns;
+
+      // Prompt builder directly in chat
+      if (/buat(?:kan)?\s+prompt|bikin\s+prompt|prompt\s+(?:gambar|video|website|coding|logo|anime)/i.test(low)) {
+        const topic = q.replace(/.*prompt\s*/i, '').trim() || 'futuristic aesthetic scene';
+        return '**Hasil Prompt Siap Pakai:**\n```\nMasterpiece, ultra-detailed ' + topic + ', cinematic volumetric lighting, sharp focus, 8k resolution, balanced composition, vibrant color grading --ar 16:9\n```\nKamu juga bisa menyempurnakannya di tab **Prompt & Code**.';
+      }
+
+      // Game & Esports Pro Player Knowledge Base
+      if (/mobile legends|\bml\b|\bmlbb\b|m-series|mpl|lemon|jess no limit|oura|kairi|sanz|kiboy|eko/i.test(low)) {
+        return '**Sejarah & Pro Player Mobile Legends (MLBB):**\n• **Rilis:** Dikembangkan oleh Moonton dan dirilis pada **2016**.\n• **Sejarah Turnamen:** Dimulai dari **MPL Indonesia (2018)** hingga kejuaraan dunia **M-Series** (M1 2019 dimenangkan EVOS Legends Indonesia; M2–M5 didominasi tim Filipina seperti Bren, Blacklist International, ECHO, AP.Bren; ONIC & RRQ menjadi ikon kuat Asia Tenggara).\n• **Legenda & Pro Player Ikonik:** **Jess No Limit** & **Oura** (MVP M1), **RRQ Lemon** ("Alien" serba bisa), **Wannn**, **R7**, **Kairi**, **Sanz**, **Kiboy**, **CW**, **KarlTzy**, dan **OhMyV33NUS**.';
+      }
+
+      if (/roblox|david baszucki|erik cassel|brookhaven|blox fruits/i.test(low)) {
+        return '**Sejarah & Fakta Roblox:**\n• **Pendiri & Rilis:** Dibuat oleh **David Baszucki** dan **Erik Cassel** (awalnya bernama *DynaBlocks* pada 2004, lalu resmi dirilis sebagai **Roblox** pada **1 September 2006**).\n• **Konsep:** Platform kreasi game (*User-Generated Content*) menggunakan **Roblox Studio** dengan bahasa pemrograman **Luau** (turunan Lua).\n• **Game & Kreator Populer:** *Adopt Me!*, *Brookhaven RP*, *Blox Fruits*, *Tower of Hell*, serta kreator/pemain terkenal seperti **Builderman**, **Flamingo**, **KreekCraft**, dan **TanqR**.';
+      }
+
+      if (/free fire|\bff\b|garena|ffws|frontal gaming|letda|mr 05|evos divine/i.test(low)) {
+        return '**Sejarah & Pro Player Free Fire (FF):**\n• **Rilis:** Dikembangkan oleh 111dots Studio dan diterbitkan **Garena** pada **Desember 2017**.\n• **Prestasi & Esports:** Gelaran dunia **Free Fire World Series (FFWS)** mencatat rekor penonton jutaan secara global. Tim **EVOS Capital / EVOS Divine** (Indonesia) menjuarai **Free Fire World Cup 2019**.\n• **Pro Player & Kreator Ikonik:** **MR 05**, **Sam13**, **Abu**, **Street**, **Bion**, **Rasyah**, **LetDa Hyper**, dan **Frontal Gaming**.';
+      }
+
+      if (/pubg|valorant|minecraft|genshin/i.test(low)) {
+        return '**Sejarah Singkat Game Populer:**\n• **PUBG (2017):** Dipopulerkan Brendan "PlayerUnknown" Greene; di Indonesia **Bigetron Red Aliens (Zuxxy, Luxxy, Ryzen, Microboy)** menjuarai PMCO Global 2019.\n• **Valorant (2020):** Game tactical shooter 5v5 dari Riot Games dengan pro player dunia seperti **TenZ**, **Aspas**, **Boaster**, serta **f0rsakeN** & **Mindfreak** (Paper Rex).\n• **Minecraft (2009/2011):** Diciptakan Markus "Notch" Persson dan dikembangkan Mojang; game terlaris sepanjang masa dengan kreator seperti **Dream**, **Technoblade**, dan **Mumbo Jumbo**.\n• **Genshin Impact (2020):** Action-RPG open-world dari HoYoverse berlatar dunia Teyvat dengan sistem reaksi 7 elemen.';
+      }
+
+      // Indonesian History & General Knowledge
+      if (/kapan indonesia merdeka|proklamasi|soekarno|hatta/i.test(low)) {
+        return '**Kemerdekaan Indonesia:**\n• **Tanggal:** **17 Agustus 1945** (pukul 10.00 WIB di Jl. Pegangsaan Timur No. 56, Jakarta).\n• **Proklamator:** **Ir. Soekarno** dan **Drs. Mohammad Hatta**.\n• **Naskah:** Diketik oleh **Sayuti Melik** dan bendera Merah Putih dijahit oleh **Ibu Fatmawati**.';
+      }
+
+      if (/sumpah pemuda/i.test(low)) {
+        return '**Sumpah Pemuda:**\nDiikrarkan pada **28 Oktober 1928** pada Kongres Pemuda II di Batavia (Jakarta), menegaskan **satu tumpah darah, satu bangsa, dan satu bahasa persatuan: Bahasa Indonesia**, serta pertama kali dikumandangkannya lagu *Indonesia Raya* ciptaan **W.R. Supratman**.';
+      }
+
+      if (/pancasila|uud 1945/i.test(low)) {
+        return '**Pancasila & UUD 1945:**\n1. Ketuhanan Yang Maha Esa\n2. Kemanusiaan yang adil dan beradab\n3. Persatuan Indonesia\n4. Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan\n5. Keadilan sosial bagi seluruh rakyat Indonesia\nDisahkan sebagai dasar negara oleh PPKI pada **18 Agustus 1945** bersamaan dengan pengesahan UUD 1945.';
+      }
+
+      // Subject Knowledge Helpers
+      if (/fotosintesis|hukum newton|rumus luas|pythagoras|interaksi sosial|asean|undak usuk/i.test(low)) {
+        const matched = CURATED_BANK.find((item) => item.tags.some((t) => low.includes(t)));
+        if (matched) {
+          return '**Penjelasan Materi (' + matched.subj + '):**\n' + matched.exp + '\n\n**Contoh Soal Latihan:**\n' + matched.stem + '\n**Jawaban Tepat:** ' + matched.opts[matched.ans];
+        }
+      }
+
+      const memPrefix = State.memory.length ? '*(Mengingat profilmu: ' + State.memory[0] + ')*\n\n' : '';
+      return memPrefix + '**Jawaban Zann AI untuk "' + q + '":**\n1. **Konsep Inti:** Topik ini membahas prinsip dasar, struktur, serta penerapan nyata dari **' + q + '**.\n2. **Langkah Analisis:** Identifikasi definisi utama, hubungan sebab-akibat, lalu uji dengan contoh konkret.\n3. **Tips Cepat:** Kamu bisa membuatkan paket latihan soal khusus topik ini di tab **Generator Soal** atau meminta contoh kode/prompt secara spesifik!';
+    }
+
+    async function sendAiMessage() {
+      const input = document.getElementById('ai-user-input');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      input.value = '';
+
+      const c = getActiveChat();
+      if (c && c.title === 'Percakapan Baru') c.title = text.slice(0, 34);
+      appendChatMessage('user', text);
+
+      let replyText = '';
+      if (State.prefs.geminiKey) {
+        try {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(State.prefs.geminiKey), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text }] }] })
+          });
+          const data = await res.json();
+          replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        } catch (e) {}
+      }
+      if (!replyText) replyText = generateLocalZannAiReply(text);
+
+      // Typing animation with Stop Generating support
+      stopAiTyping();
+      const chatObj = getActiveChat();
+      const msgObj = { id: 'm_' + Date.now(), role: 'ai', text: '' };
+      chatObj.messages.push(msgObj);
+      renderActiveChat();
+
+      const stopBtn = document.getElementById('btn-stop-ai');
+      if (stopBtn) stopBtn.style.display = 'inline-flex';
+
+      let cursor = 0;
+      const step = Math.max(3, Math.ceil(replyText.length / 45));
+      State.aiTypingTimer = setInterval(() => {
+        cursor += step;
+        msgObj.text = replyText.slice(0, cursor);
+        renderActiveChat();
+        if (cursor >= replyText.length) {
+          stopAiTyping();
+          safeSet(STORAGE_KEYS.CHATS, State.chats);
+          renderChatHistory();
+          renderGradesAndUsersPanel();
+          broadcastSync('CHAT_SYNC', {});
+        }
+      }, 24);
+    }
+
+    function quickAskAi(promptText) {
+      document.getElementById('ai-user-input').value = promptText;
+      sendAiMessage();
+    }
+
+    function handleAiKeydown(ev) {
+      if (ev.key === 'Enter' && !ev.shiftKey) {
+        ev.preventDefault();
+        sendAiMessage();
+      }
+    }
+
+    function regenerateLastAi() {
+      const c = getActiveChat();
+      if (!c || c.messages.length < 2) return;
+      if (c.messages[c.messages.length - 1].role === 'ai') c.messages.pop();
+      const lastUser = [...c.messages].reverse().find((m) => m.role === 'user');
+      if (lastUser) {
+        document.getElementById('ai-user-input').value = lastUser.text;
+        c.messages.pop();
+        sendAiMessage();
+      }
+    }
+
+    /* =====================================================================
+       4. IMAGE GALLERY, VIEWER, ZOOM, CAMERA, ART CREATOR & PP MAKER
+    ====================================================================== */
+    function handleGalleryUpload(ev) {
+      const files = Array.from(ev.target.files || []);
+      files.forEach((f) => {
+        const r = new FileReader();
+        r.onload = (e) => {
+          State.gallery.unshift({ id: 'img_' + Date.now() + Math.random(), name: f.name, src: e.target.result });
+          State.gallery = State.gallery.slice(0, 30);
+          safeSet(STORAGE_KEYS.GALLERY, State.gallery);
+          renderGallery();
+        };
+        r.readAsDataURL(f);
+      });
+    }
+
+    function handleGalleryDrop(ev) {
+      ev.preventDefault();
+      const files = Array.from(ev.dataTransfer.files || []).filter((f) => f.type.startsWith('image/'));
+      files.forEach((f) => {
+        const r = new FileReader();
+        r.onload = (e) => {
+          State.gallery.unshift({ id: 'img_' + Date.now() + Math.random(), name: f.name, src: e.target.result });
+          State.gallery = State.gallery.slice(0, 30);
+          safeSet(STORAGE_KEYS.GALLERY, State.gallery);
+          renderGallery();
+        };
+        r.readAsDataURL(f);
+      });
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      if (!grid) return;
+      grid.innerHTML = State.gallery.map((item, idx) => `
+        <div class="thumb-card">
+          <img src="${item.src}" alt="${escapeHtml(item.name)}" onclick="openImageViewer(${idx})" />
+          <div class="flex-between" style="margin-top:0.35rem">
+            <button class="btn btn-sm" style="padding:0.2rem 0.45rem;font-size:0.7rem" onclick="setGalleryItemAsWallpaper(${idx})" title="Jadikan Latar">🖼️</button>
+            <button class="btn btn-sm btn-danger" style="padding:0.2rem 0.45rem;font-size:0.7rem" onclick="deleteGalleryImg(${idx})">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setGalleryItemAsWallpaper(idx) {
+      const item = State.gallery[idx];
+      if (!item) return;
+      document.getElementById('custom-wallpaper').style.backgroundImage = 'url("' + item.src + '")';
+      safeSet(STORAGE_KEYS.WALLPAPER, item.src);
+      applyBgMode();
+      showToast('Foto galeri dipasang sebagai latar belakang!');
+    }
+
+    function openImageViewer(idx) {
+      const item = State.gallery[idx];
+      if (!item) return;
+      State.viewerSrc = item.src;
+      State.viewerZoom = 1;
+      document.getElementById('viewer-title').textContent = item.name;
+      const img = document.getElementById('viewer-img');
+      img.src = item.src;
+      img.style.transform = 'scale(1)';
+      document.getElementById('viewer-zoom-label').textContent = '100%';
+      document.getElementById('image-viewer-box').style.display = 'block';
+    }
+
+    function zoomViewer(delta) {
+      State.viewerZoom = Math.min(2.6, Math.max(0.4, +(State.viewerZoom + delta).toFixed(1)));
+      document.getElementById('viewer-img').style.transform = 'scale(' + State.viewerZoom + ')';
+      document.getElementById('viewer-zoom-label').textContent = Math.round(State.viewerZoom * 100) + '%';
+    }
+
+    function downloadViewerImage() {
+      if (!State.viewerSrc) return;
+      const a = document.createElement('a');
+      a.href = State.viewerSrc;
+      a.download = 'zannv3-image.png';
+      a.click();
+    }
+
+    function deleteGalleryImg(idx) {
+      State.gallery.splice(idx, 1);
+      safeSet(STORAGE_KEYS.GALLERY, State.gallery);
+      renderGallery();
+    }
+
+    async function startCamera(facing) {
+      stopCamera();
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Browser tidak mendukung akses kamera.');
+          return;
+        }
+        State.cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+        document.getElementById('camera-video').srcObject = State.cameraStream;
+        showToast('Kamera aktif (' + (facing === 'user' ? 'Depan' : 'Belakang') + ').');
+      } catch (e) {
+        showToast('Izin kamera ditolak atau kamera tidak ditemukan.');
+      }
+    }
+
+    function stopCamera() {
+      if (State.cameraStream) {
+        State.cameraStream.getTracks().forEach((t) => t.stop());
+        State.cameraStream = null;
+      }
+    }
+
+    function captureCameraPhoto() {
+      const vid = document.getElementById('camera-video');
+      if (!vid || !vid.videoWidth) {
+        showToast('Aktifkan kamera terlebih dahulu.');
+        return;
+      }
+      const c = document.createElement('canvas');
+      c.width = vid.videoWidth;
+      c.height = vid.videoHeight;
+      c.getContext('2d').drawImage(vid, 0, 0);
+      const url = c.toDataURL('image/png');
+      document.getElementById('camera-captured-img').src = url;
+      document.getElementById('camera-capture-box').style.display = 'block';
+      State.gallery.unshift({ id: 'cam_' + Date.now(), name: 'Camera_' + new Date().toLocaleTimeString() + '.png', src: url });
+      renderGallery();
+    }
+
+    function downloadCapturedPhoto() {
+      const src = document.getElementById('camera-captured-img').src;
+      if (!src) return;
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = 'zannv3-camera.png';
+      a.click();
+    }
+
+    function generateArtCanvas() {
+      const canvas = document.getElementById('art-canvas');
+      const ratio = document.getElementById('img-gen-ratio').value;
+      const style = document.getElementById('img-gen-style').value;
+      const prompt = document.getElementById('img-gen-prompt').value.trim() || 'ZannV3 Neon Horizon';
+
+      if (ratio === '16:9') { canvas.width = 560; canvas.height = 315; }
+      else if (ratio === '9:16') { canvas.width = 300; canvas.height = 530; }
+      else { canvas.width = 400; canvas.height = 400; }
+
+      const ctx = canvas.getContext('2d');
+      const palettes = {
+        Cyberpunk: ['#090d16', '#6366f1', '#ec4899', '#06b6d4'],
+        Anime: ['#1e1b4b', '#38bdf8', '#f472b6', '#fde047'],
+        Aesthetic: ['#2e1065', '#c084fc', '#fb7185', '#fef08a'],
+        Realistic: ['#0c4a6e', '#0284c7', '#10b981', '#f8fafc'],
+        Dark: ['#020617', '#1e293b', '#7c3aed', '#94a3b8']
+      };
+      const pal = palettes[style] || palettes.Cyberpunk;
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, pal[0]);
+      grad.addColorStop(0.55, pal[1]);
+      grad.addColorStop(1, pal[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let seed = 0;
+      for (let i = 0; i < prompt.length; i++) seed = (seed * 31 + prompt.charCodeAt(i)) >>> 0;
+      for (let i = 0; i < 14; i++) {
+        const x = ((seed >> (i % 8)) + i * 73) % canvas.width;
+        const y = ((seed >> ((i + 3) % 8)) + i * 59) % canvas.height;
+        const r = 25 + ((seed + i * 19) % 75);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(6,182,212,0.2)';
+        ctx.fill();
+      }
+
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText(prompt.slice(0, 34), 18, canvas.height - 34);
+      ctx.font = '13px sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillText('Style: ' + style + ' • Ratio: ' + ratio, 18, canvas.height - 14);
+      showToast('Artwork berhasil dibuat di kanvas.');
+    }
+
+    function downloadArtCanvas() {
+      const a = document.createElement('a');
+      a.href = document.getElementById('art-canvas').toDataURL('image/png');
+      a.download = 'zannv3-art.png';
+      a.click();
+    }
+
+    function loadPpOverlayImage(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (e) => {
+        const img = new Image();
+        img.onload = () => { State.ppOverlayImg = img; renderPpCanvas(); };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    function renderPpCanvas() {
+      const canvas = document.getElementById('pp-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const style = document.getElementById('pp-style').value;
+      const text = document.getElementById('pp-text').value || 'ZANNV3';
+      const hue = Number(document.getElementById('pp-hue').value || 220);
+      const zoom = Number(document.getElementById('pp-zoom').value || 1);
+
+      ctx.clearRect(0, 0, 320, 320);
+      ctx.save();
+      ctx.filter = 'hue-rotate(' + hue + 'deg)';
+      const g = ctx.createRadialGradient(160, 140, 20, 160, 160, 180);
+      g.addColorStop(0, '#38bdf8');
+      g.addColorStop(0.6, '#6366f1');
+      g.addColorStop(1, '#090d16');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 320, 320);
+
+      if (State.ppOverlayImg) {
+        const w = 320 * zoom;
+        const h = 320 * zoom;
+        ctx.drawImage(State.ppOverlayImg, (320 - w) / 2, (320 - h) / 2, w, h);
+      } else {
+        ctx.beginPath();
+        ctx.arc(160, 130, 56 * zoom, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = '#818cf8';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 312, 312);
+
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+      ctx.fillRect(0, 250, 320, 70);
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(text.slice(0, 18), 160, 282);
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = '#a5b4fc';
+      ctx.fillText(style + ' Edition', 160, 302);
+    }
+
+    function downloadPpCanvas() {
+      const a = document.createElement('a');
+      a.href = document.getElementById('pp-canvas').toDataURL('image/png');
+      a.download = 'zannv3-pp.png';
+      a.click();
+    }
+
+    /* =====================================================================
+       5. VIDEO & FILE SUPPORT (PDF, DOCX, TXT, XLSX, CSV, PPTX)
+    ====================================================================== */
+    function handleVideoUpload(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const vid = document.getElementById('video-player');
+      vid.src = URL.createObjectURL(f);
+      vid.onloadedmetadata = () => {
+        document.getElementById('video-info-box').textContent =
+          'Nama: ' + f.name + ' | Ukuran: ' + (f.size / (1024 * 1024)).toFixed(2) + ' MB | Durasi: ' + vid.duration.toFixed(1) + ' detik | Resolusi: ' + vid.videoWidth + 'x' + vid.videoHeight;
+      };
+    }
+
+    function extractVideoFrame() {
+      const vid = document.getElementById('video-player');
+      if (!vid || !vid.videoWidth) {
+        showToast('Upload dan putar video terlebih dahulu.');
+        return;
+      }
+      const c = document.createElement('canvas');
+      c.width = vid.videoWidth;
+      c.height = vid.videoHeight;
+      c.getContext('2d').drawImage(vid, 0, 0);
+      const url = c.toDataURL('image/png');
+      const grid = document.getElementById('video-frames-grid');
+      const card = document.createElement('div');
+      card.className = 'thumb-card';
+      card.innerHTML = '<img src="' + url + '" alt="Frame" /><a href="' + url + '" download="frame-' + Date.now() + '.png" class="btn btn-sm btn-success" style="width:100%;margin-top:0.35rem">⬇️ Simpan</a>';
+      grid.prepend(card);
+    }
+
+    async function handleDocumentUpload(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const ext = f.name.split('.').pop().toLowerCase();
+      let extracted = '';
+      if (ext === 'txt' || ext === 'csv') {
+        extracted = await f.text();
+      } else {
+        const buf = await f.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let rawStr = '';
+        for (let i = 0; i < Math.min(bytes.length, 120000); i++) {
+          const ch = bytes[i];
+          if ((ch >= 32 && ch <= 126) || ch === 10 || ch === 13) rawStr += String.fromCharCode(ch);
+        }
+        const cleaned = rawStr.replace(/[^\w\s.,:;?!()\-/]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+        extracted = '[File ' + ext.toUpperCase() + ': ' + f.name + ' | ' + (f.size / 1024).toFixed(1) + ' KB]\n\n' + (cleaned.slice(0, 4000) || 'Dokumen biner berhasil dimuat.');
+      }
+      State.uploadedDocs.unshift({ name: f.name, text: extracted });
+      document.getElementById('file-extracted-text').value = extracted;
+      renderUploadedDocs();
+      showToast('File ' + f.name + ' berhasil dibaca.');
+    }
+
+    function renderUploadedDocs() {
+      const list = document.getElementById('uploaded-files-list');
+      list.innerHTML = State.uploadedDocs.map((d, idx) => `
+        <div class="flex-between" style="padding:0.45rem 0.65rem;border-radius:10px;border:1px solid var(--border-color)">
+          <span style="font-size:0.82rem;cursor:pointer" onclick="document.getElementById('file-extracted-text').value = State.uploadedDocs[${idx}].text">📄 ${escapeHtml(d.name)}</span>
+          <button class="btn btn-sm btn-danger" onclick="State.uploadedDocs.splice(${idx},1);renderUploadedDocs()">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function downloadExtractedText() {
+      const val = document.getElementById('file-extracted-text').value;
+      if (!val) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([val], { type: 'text/plain' }));
+      a.download = 'extracted-text.txt';
+      a.click();
+    }
+
+    /* =====================================================================
+       6. PROMPT GENERATOR, CODING ASSISTANT & 15 AI TOOLS
+    ====================================================================== */
+    function generatePromptAction(mode) {
+      const cat = document.getElementById('pg-category').value;
+      const topic = document.getElementById('pg-topic').value.trim() || 'futuristic learning studio';
+      const out = document.getElementById('pg-output');
+      if (mode === 'generate') {
+        out.value = '[' + cat + '] Create a highly detailed, professional result about "' + topic + '", clean composition, sharp focus, rich lighting, and modern aesthetic.';
+      } else if (mode === 'improve') {
+        out.value = (out.value || topic) + ' — enhanced with cinematic depth, balanced color harmony, high clarity, and studio-grade finishing.';
+      } else if (mode === 'expand') {
+        out.value = (out.value || topic) + '\n\nAdditional Details:\n- Atmosphere: Dynamic & immersive\n- Structure: Clear focal hierarchy, responsive framing, ultra-crisp details.';
+      } else if (mode === 'translate') {
+        const dict = { create: 'buatkan', detailed: 'mendetail', modern: 'modern', with: 'dengan', and: 'dan', buatkan: 'create', dengan: 'with', dan: 'and' };
+        out.value = (out.value || topic).split(/\b/).map((w) => dict[w.toLowerCase()] || w).join('');
+      }
+      const saved = safeGet(STORAGE_KEYS.PROMPTS, []);
+      saved.unshift(out.value);
+      safeSet(STORAGE_KEYS.PROMPTS, saved.slice(0, 25));
+    }
+
+    function downloadPromptTxt() {
+      const val = document.getElementById('pg-output').value;
+      if (!val) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([val], { type: 'text/plain' }));
+      a.download = 'zannv3-prompt.txt';
+      a.click();
+    }
+
+    function runCodePreview() {
+      const h = document.getElementById('code-html').value;
+      const c = document.getElementById('code-css').value;
+      const j = document.getElementById('code-js').value;
+      const frame = document.getElementById('code-preview-frame');
+      frame.srcdoc = '<!DOCTYPE html><html><head><style>' + c + '</style></head><body>' + h + '<script>' + j + '<\/script></body></html>';
+    }
+
+    function formatCodeEditors() {
+      ['code-html', 'code-css', 'code-js'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.value = el.value.replace(/;/g, ';\n').replace(/\{/g, ' {\n  ').replace(/\}/g, '\n}\n').replace(/\n{2,}/g, '\n').trim();
+      });
+      showToast('Kode dirapikan.');
+    }
+
+    function getCombinedCode() {
+      return '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8" />\n<style>\n' + document.getElementById('code-css').value + '\n</style>\n</head>\n<body>\n' + document.getElementById('code-html').value + '\n<script>\n' + document.getElementById('code-js').value + '\n<\/script>\n</body>\n</html>';
+    }
+
+    function copyFullCode() {
+      copyTextSafe(getCombinedCode());
+    }
+
+    function downloadFullCode() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([getCombinedCode()], { type: 'text/html' }));
+      a.download = 'zannv3-project.html';
+      a.click();
+    }
+
+    function openMiniTool(tool) {
+      const box = document.getElementById('mini-tool-workspace');
+      if (tool === 'translator') {
+        box.innerHTML = `
+          <h4 style="margin-bottom:0.5rem">🌐 Translator Lokal (ID ↔ EN ↔ Sunda)</h4>
+          <textarea id="mt-tl-in" rows="3" placeholder="Ketik kata/kalimat (contoh: saya belajar di sekolah)..."></textarea>
+          <div class="flex-row" style="margin:0.5rem 0">
+            <button class="btn btn-sm btn-primary" onclick="runMiniTranslate('en')">Ke English</button>
+            <button class="btn btn-sm btn-success" onclick="runMiniTranslate('su')">Ke Basa Sunda</button>
+          </div>
+          <div id="mt-tl-out" style="font-weight:700"></div>
+        `;
+      } else if (tool === 'summarizer') {
+        box.innerHTML = `
+          <h4 style="margin-bottom:0.5rem">📝 Text Summarizer</h4>
+          <textarea id="mt-sum-in" rows="4" placeholder="Tempel teks panjang untuk diringkas otomatis..."></textarea>
+          <button class="btn btn-sm btn-primary" style="margin:0.5rem 0" onclick="runMiniSummary()">Ringkas Teks</button>
+          <div id="mt-sum-out" style="font-size:0.9rem"></div>
+        `;
+      } else if (tool === 'calculator') {
+        box.innerHTML = `
+          <h4 style="margin-bottom:0.5rem">🧮 Math Calculator</h4>
+          <div class="flex-row">
+            <input type="text" id="mt-calc-in" placeholder="Contoh: (245 * 18) + 90 / 3" style="flex:1" />
+            <button class="btn btn-sm btn-primary" onclick="runMiniCalc()">Hitung</button>
+          </div>
+          <div id="mt-calc-out" style="margin-top:0.6rem;font-size:1.1rem;font-weight:800"></div>
+        `;
+      } else if (tool === 'writer') {
+        box.innerHTML = `
+          <h4 style="margin-bottom:0.5rem">✍️ Writing Assistant</h4>
+          <input type="text" id="mt-wr-topic" placeholder="Topik paragraf atau artikel..." style="margin-bottom:0.5rem" />
+          <button class="btn btn-sm btn-primary" onclick="runMiniWriter()">Buat Draf Paragraf</button>
+          <textarea id="mt-wr-out" rows="5" style="margin-top:0.5rem"></textarea>
+        `;
+      } else if (tool === 'logo') {
+        box.innerHTML = `
+          <h4 style="margin-bottom:0.5rem">🛡️ Logo Maker</h4>
+          <div class="flex-row" style="margin-bottom:0.5rem">
+            <input type="text" id="mt-logo-txt" value="Z3" maxlength="5" style="width:120px" />
+            <button class="btn btn-sm btn-primary" onclick="drawMiniLogo()">Render Logo</button>
+            <button class="btn btn-sm btn-success" onclick="downloadMiniLogo()">⬇️ Download</button>
+          </div>
+          <canvas id="mt-logo-canvas" width="220" height="220" style="border:1px solid var(--border-color)"></canvas>
+        `;
+        drawMiniLogo();
+      } else if (tool === 'doc') {
+        box.innerHTML = `
+          <h4 style="margin-bottom:0.5rem">📑 Document Creator</h4>
+          <input type="text" id="mt-doc-title" placeholder="Judul Dokumen..." style="margin-bottom:0.5rem" />
+          <textarea id="mt-doc-body" rows="5" placeholder="Isi dokumen..."></textarea>
+          <button class="btn btn-sm btn-success" style="margin-top:0.5rem" onclick="downloadMiniDoc()">⬇️ Download Dokumen (.html)</button>
+        `;
+      } else if (tool === 'voice') {
+        box.innerHTML = `
+          <h4 style="margin-bottom:0.5rem">🎙️ Voice Assistant (Text-to-Speech)</h4>
+          <textarea id="mt-tts-txt" rows="3" placeholder="Ketik teks untuk dibacakan oleh suara browser...">Halo, selamat datang di ZannV3!</textarea>
+          <button class="btn btn-sm btn-primary" style="margin-top:0.5rem" onclick="speakMiniTts()">🔊 Bacakan Teks</button>
+        `;
+      }
+    }
+
+    function runMiniTranslate(lang) {
+      const txt = document.getElementById('mt-tl-in').value;
+      const mapEn = { saya: 'I', aku: 'I', kamu: 'you', belajar: 'study', di: 'at', sekolah: 'school', buku: 'book', makan: 'eat', pergi: 'go' };
+      const mapSu = { saya: 'abdi', aku: 'abdi', kamu: 'anjeun', belajar: 'diajar', di: 'di', sekolah: 'sakola', makan: 'tuang', pergi: 'angkat' };
+      const dict = lang === 'su' ? mapSu : mapEn;
+      document.getElementById('mt-tl-out').textContent = txt.split(/\b/).map((w) => dict[w.toLowerCase()] || w).join('');
+    }
+
+    function runMiniSummary() {
+      const txt = document.getElementById('mt-sum-in').value.trim();
+      const sents = txt.split(/(?<=[.!?])\s+/).filter(Boolean);
+      document.getElementById('mt-sum-out').textContent = sents.slice(0, Math.max(1, Math.ceil(sents.length / 2))).join(' ');
+    }
+
+    function runMiniCalc() {
+      const expr = document.getElementById('mt-calc-in').value;
+      const out = solveMathExpression(expr);
+      document.getElementById('mt-calc-out').textContent = out ? out.replace(/[#*`]/g, '') : 'Ekspresi matematika tidak valid.';
+    }
+
+    function runMiniWriter() {
+      const t = document.getElementById('mt-wr-topic').value.trim() || 'Pentingnya Literasi Digital';
+      document.getElementById('mt-wr-out').value = 'Judul: ' + t + '\n\nPendahuluan:\n' + t + ' merupakan topik penting yang berperan besar dalam perkembangan ilmu pengetahuan dan kehidupan sehari-hari.\n\nPembahasan:\nDengan memahami konsep dasar ' + t + ', pelajar dapat menganalisis permasalahan secara logis dan menemukan solusi yang tepat.\n\nKesimpulan:\nPenerapan ' + t + ' secara konsisten akan memberikan dampak positif jangka panjang.';
+    }
+
+    function drawMiniLogo() {
+      const c = document.getElementById('mt-logo-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const txt = document.getElementById('mt-logo-txt').value || 'Z3';
+      const g = ctx.createLinearGradient(0, 0, 220, 220);
+      g.addColorStop(0, '#6366f1');
+      g.addColorStop(1, '#06b6d4');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 220, 220);
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 72px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, 110, 112);
+    }
+
+    function downloadMiniLogo() {
+      const a = document.createElement('a');
+      a.href = document.getElementById('mt-logo-canvas').toDataURL('image/png');
+      a.download = 'zannv3-logo.png';
+      a.click();
+    }
+
+    function downloadMiniDoc() {
+      const t = document.getElementById('mt-doc-title').value || 'Dokumen ZannV3';
+      const b = document.getElementById('mt-doc-body').value || '';
+      const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + escapeHtml(t) + '</title></head><body style="font-family:sans-serif;max-width:720px;margin:2rem auto;line-height:1.6"><h1>' + escapeHtml(t) + '</h1><p>' + escapeHtml(b).replace(/\n/g, '<br/>') + '</p></body></html>';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      a.download = 'dokumen-zannv3.html';
+      a.click();
+    }
+
+    function speakMiniTts() {
+      if (!('speechSynthesis' in window)) {
+        showToast('Browser tidak mendukung SpeechSynthesis.');
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(document.getElementById('mt-tts-txt').value);
+      u.lang = 'id-ID';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }
+
+    /* =====================================================================
+       7. SETTINGS, BACKUP EXPORT/IMPORT & INITIALIZATION
+    ====================================================================== */
+    function updateStorageStats() {
+      const el = document.getElementById('storage-stats');
+      if (!el) return;
+      el.textContent = 'Tersimpan di perangkat: ' + State.chats.length + ' riwayat chat • ' + State.grades.length + ' riwayat nilai • ' + State.memory.length + ' catatan Ingat AI • ' + State.gallery.length + ' foto galeri • ' + (State.usage.sessions || 1) + ' sesi perangkat.';
+    }
+
+    function exportAllData() {
+      const payload = {
+        prefs: State.prefs,
+        chats: State.chats,
+        memory: State.memory,
+        prompts: safeGet(STORAGE_KEYS.PROMPTS, [])
+      };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      a.download = 'zannv3-backup.json';
+      a.click();
+    }
+
+    function importAllData(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.prefs) { State.prefs = data.prefs; safeSet(STORAGE_KEYS.PREFS, State.prefs); }
+          if (data.chats) { State.chats = data.chats; safeSet(STORAGE_KEYS.CHATS, State.chats); }
+          if (data.memory) { State.memory = data.memory; safeSet(STORAGE_KEYS.MEMORY, State.memory); }
+          renderChatHistory();
+          renderActiveChat();
+          renderAiMemory();
+          showToast('Data backup berhasil diimpor!');
+        } catch (err) {
+          showToast('File JSON tidak valid.');
+        }
+      };
+      r.readAsText(f);
+    }
+
+    function clearChatHistory() {
+      State.chats = [];
+      createNewChat();
+      updateStorageStats();
+      showToast('Riwayat chat dihapus.');
+    }
+
+    function clearAllLocalData() {
+      Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
+      State.chats = [];
+      State.memory = [];
+      State.gallery = [];
+      clearWallpaper();
+      createNewChat();
+      renderAiMemory();
+      renderGallery();
+      updateStorageStats();
+      showToast('Seluruh data lokal perangkat dibersihkan.');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        State.usage.sessions = (Number(State.usage.sessions) || 0) + 1;
+        if (!State.usage.firstSeen) State.usage.firstSeen = new Date().toLocaleString('id-ID');
+        State.usage.lastSeen = new Date().toLocaleString('id-ID');
+        safeSet(STORAGE_KEYS.USAGE, State.usage);
+
+        setTheme(State.prefs.theme || 'dark');
+        setFontScale(State.prefs.fontScale || '16px');
+        document.getElementById('set-font').value = State.prefs.fontScale || '16px';
+        document.getElementById('set-lang').value = State.prefs.lang || 'id';
+        if (document.getElementById('gemini-api-key')) document.getElementById('gemini-api-key').value = State.prefs.geminiKey || '';
+        if (document.getElementById('ai-engine-badge')) document.getElementById('ai-engine-badge').textContent = State.prefs.geminiKey ? 'Gemini API + Lokal' : 'Engine Lokal Aktif';
+        if (document.getElementById('wp-blur-slider')) document.getElementById('wp-blur-slider').value = State.prefs.bgBlur ?? 4;
+        if (document.getElementById('wp-bright-slider')) document.getElementById('wp-bright-slider').value = State.prefs.bgBright ?? 65;
+
+        const savedWp = safeGet(STORAGE_KEYS.WALLPAPER, '');
+        if (savedWp) document.getElementById('custom-wallpaper').style.backgroundImage = 'url("' + savedWp + '")';
+        applyBgMode(true);
+
+        syncGradeOptions();
+        renderGradesAndUsersPanel();
+        if (!State.chats.length) createNewChat();
+        else {
+          State.activeChatId = State.chats[0].id;
+          renderChatHistory();
+          renderActiveChat();
+        }
+        renderAiMemory();
+        renderGallery();
+        renderPpCanvas();
+        runCodePreview();
+        openMiniTool('translator');
+        logRealtimeActivity('Sesi ZannV3 dimulai (Tab ID: ' + State.tabId + ')');
+        startRealtimeHeartbeat();
+      } finally {
+        playIntroSplash();
+      }
+    });
+  </script>
+</body>
+</html>
